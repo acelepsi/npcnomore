@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPC No More – The Civic Board Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a16; 
+  /* Buzlu cam için yarı saydam yüzey renkleri */
+  --surface: rgba(22, 22, 40, 0.65); 
+  --surface2: rgba(30, 30, 53, 0.7); 
+  --border: rgba(255, 255, 255, 0.12);
+  --text:#f8f9fa; --muted:#a0a0b8; 
+  /* Daha zarif bir altın rengi */
+  --gold:#d4af37; --gold2:#f3c623;
+  /* Kategori renklerini biraz daha pastel/profesyonel tonlara çektik */
+  --cat-democracy:#2563eb; --cat-rights:#d97706; --cat-community:#059669;
+  --cat-digital:#7c3aed; --cat-environment:#16a34a; --cat-justice:#dc2626;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+/* Tüm projede eski fontların ismini yenileriyle değiştiriyoruz */
+body * {
+  font-family: 'Inter', sans-serif !important;
+}
+h1, h2, h3, .home-logo, .home-sub, .setup-title, .player-card-header, .board-hdr h2, .btn-mega, .btn-start-game, .btn-next, .win-title, .sb-section-title {
+  font-family: 'Montserrat', sans-serif !important;
+}
+/* DİNAMİK ARKA PLAN VE IZGARA (GRID) EFEKTİ */
+body {
+  font-family: 'Nunito', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Koyu lacivert, siyah ve hafif morumsu bir geçiş */
+  background: linear-gradient(135deg, #0a0a16 0%, #111122 50%, #0d0d18 100%);
+  background-size: 200% 200%;
+  /* 15 saniyede bir nefes alır gibi hareket eden animasyon */
+  animation: bgShift 15s ease-in-out infinite;
+}
+
+@keyframes bgShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  /* Daha belirgin ama şık bir ızgara çizgisi */
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none;
+  z-index: 0;
+  /* Izgaranın aşağıya doğru yumuşakça silinmesini sağlayan maske */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 95%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 95%);
+}
+
+/* EKRAN GEÇİŞ ANİMASYONLARI */
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  /* Başlangıç durumu: Saydam ve biraz aşağıda/küçük */
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+}
+
+.screen.active {
+  display: flex;
+  /* Ekran aktif olduğunda animasyonu tetikle */
+  animation: screenEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes screenEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ─── HOME ─── */
+#home{flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;gap:1.5rem;}
+.home-logo{font-family:'Boogaloo',cursive;font-size:clamp(3.5rem,12vw,7rem);line-height:1;background:linear-gradient(135deg,var(--gold) 0%,#ff6b35 40%,#ef4444 70%,var(--gold2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 40px rgba(245,200,66,.35));animation:logoPulse 4s ease-in-out infinite;}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 40px rgba(245,200,66,.3));}50%{filter:drop-shadow(0 0 80px rgba(255,107,53,.55));}}
+.home-sub{font-family:'Boogaloo',cursive;font-size:1.3rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+.home-desc{max-width:500px;color:var(--muted);line-height:1.75;font-size:.95rem;}
+.cat-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:580px;}
+.pill{padding:.3rem .95rem;border-radius:999px;font-size:.78rem;font-weight:800;color:#fff;letter-spacing:.03em;}
+.btn-mega{background:linear-gradient(135deg,var(--gold2),#ef4444);border:none;color:#fff;font-family:'Boogaloo',cursive;font-size:1.8rem;padding:.85rem 3.5rem;border-radius:999px;cursor:pointer;box-shadow:0 6px 40px rgba(255,170,0,.35);transition:transform .15s,box-shadow .15s;letter-spacing:.05em;}
+.btn-mega:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 12px 50px rgba(255,170,0,.55);}
+.btn-mega:active{transform:scale(.96);}
+.rules-preview{background:var(--surface);border:1px solid var(--border);border-radius:1.2rem;padding:1.2rem 1.5rem;max-width:520px;width:100%;text-align:left;}
+.rules-preview h3{font-family:'Boogaloo',cursive;font-size:1.1rem;color:var(--gold);margin-bottom:.6rem;}
+.rules-preview li{font-size:.83rem;color:var(--muted);line-height:1.6;list-style:none;padding-left:1.2rem;position:relative;margin-bottom:.2rem;}
+.rules-preview li::before{content:'▸';position:absolute;left:0;color:var(--gold);}
+
+/* ─── SETUP ─── */
+#setup{flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1.4rem;}
+.setup-title{font-family:'Boogaloo',cursive;font-size:2.2rem;color:var(--gold);text-align:center;}
+.player-count-row{display:flex;gap:.75rem;align-items:center;}
+.player-count-row label{color:var(--muted);font-weight:700;}
+.count-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-size:1.1rem;font-weight:800;cursor:pointer;transition:all .15s;}
+.count-btn.active{border-color:var(--gold);background:rgba(245,200,66,.15);color:var(--gold);}
+.count-btn:hover{border-color:var(--gold);}
+.players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;max-width:740px;width:100%;}
+.player-card{background:var(--surface);border:2px solid var(--border);border-radius:1.2rem;padding:1.2rem;display:flex;flex-direction:column;gap:.75rem;transition:border-color .2s;}
+.player-card.inactive{opacity:.3;pointer-events:none;}
+.player-card-header{display:flex;align-items:center;gap:.6rem;font-family:'Boogaloo',cursive;font-size:1.1rem;}
+.color-swatch{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);}
+.name-input{background:var(--surface2);border:1.5px solid var(--border);border-radius:.6rem;padding:.55rem .8rem;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;width:100%;outline:none;transition:border-color .2s;}
+.name-input:focus{border-color:var(--gold);}
+.color-picker-row{display:flex;gap:.4rem;flex-wrap:wrap;}
+.color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;}
+.color-dot:hover{transform:scale(1.2);}
+.color-dot.selected{border-color:white;transform:scale(1.2);box-shadow:0 0 10px rgba(255,255,255,.4);}
+.btn-start-game{background:linear-gradient(135deg,#22c55e,#3b82f6);border:none;color:#fff;font-family:'Boogaloo',cursive;font-size:1.6rem;padding:.8rem 3rem;border-radius:999px;cursor:pointer;box-shadow:0 4px 30px rgba(34,197,94,.3);transition:transform .15s,box-shadow .15s;letter-spacing:.05em;}
+.btn-start-game:hover{transform:translateY(-3px);box-shadow:0 8px 40px rgba(34,197,94,.5);}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--muted);font-family:'Nunito',sans-serif;font-weight:700;padding:.55rem 1.5rem;border-radius:999px;cursor:pointer;transition:all .2s;font-size:.9rem;}
+.btn-outline:hover{border-color:var(--text);color:var(--text);}
+
+/* ─── GAME SCREEN ─── */
+#game{flex-direction:column;align-items:center;padding:1rem 1rem 2.5rem;gap:1rem;}
+
+/* Player strips */
+.players-strip{display:flex;gap:.65rem;width:100%;max-width:960px;flex-wrap:wrap;justify-content:center;}
+.player-strip-card{background:var(--surface);border:2px solid var(--border);border-radius:1rem;padding:.7rem .9rem;flex:1;min-width:150px;max-width:230px;transition:border-color .3s,box-shadow .3s,transform .3s;position:relative;overflow:hidden;}
+.player-strip-card.active-player{border-color:var(--pc);box-shadow:0 0 22px color-mix(in srgb,var(--pc) 40%,transparent);transform:translateY(-4px);}
+.player-strip-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--pc);opacity:.8;}
+.p-name-row{display:flex;align-items:center;gap:.45rem;margin-bottom:.55rem;}
+.p-avatar{width:26px;height:26px;border-radius:50%;background:var(--pc);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72rem;color:#000;flex-shrink:0;}
+.p-name{font-weight:800;font-size:.85rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:110px;}
+.active-badge{font-size:.6rem;background:var(--pc);color:#000;font-weight:900;padding:.12rem .45rem;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;margin-left:auto;flex-shrink:0;}
+
+/* Token wedge row */
+.token-row{display:flex;gap:3px;flex-wrap:wrap;}
+.tok{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.12);background:var(--surface2);transition:all .4s cubic-bezier(.34,1.56,.64,1);position:relative;}
+.tok.earned{border-color:var(--tc);background:var(--tc);box-shadow:0 0 8px color-mix(in srgb,var(--tc) 60%,transparent);animation:tokPop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes tokPop{0%{transform:scale(0);}60%{transform:scale(1.5);}100%{transform:scale(1);}}
+.tok.earned::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:rgba(0,0,0,.7);}
+.p-score-label{font-size:.7rem;color:var(--muted);margin-top:.28rem;font-weight:700;}
+
+/* Status bar */
+.status-bar{max-width:960px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:.55rem 1.1rem;font-size:.82rem;color:var(--muted);text-align:center;font-weight:700;}
+.status-bar span{color:var(--text);}
+
+/* Category board */
+.cat-board{background:var(--surface);border:1px solid var(--border);border-radius:1.5rem;padding:1.4rem;max-width:960px;width:100%;}
+.board-hdr{text-align:center;margin-bottom:1.1rem;}
+.board-hdr h2{font-family:'Boogaloo',cursive;font-size:1.5rem;color:var(--gold);}
+.board-hdr p{color:var(--muted);font-size:.82rem;margin-top:.2rem;}
+/* ─── HARİTA: VATANDAŞLIK ÇEMBERİ (AGORA) ─── */
+.cat-tiles {
+  position: relative;
+  width: 320px; /* Çemberin çapı */
+  height: 320px;
+  margin: 3.5rem auto; /* Etrafında nefes alacak boşluk */
+  border: 2px dashed rgba(255, 255, 255, 0.15); /* Şık yörünge çizgisi */
+  border-radius: 50%;
+  display: block; /* Eski grid yapısını iptal ediyoruz */
+}
+
+/* Kategori Butonları (Yuvarlak Gezegenler) */
+.cat-tile {
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  border-radius: 50%; /* Tam yuvarlak */
+  top: 50%;
+  left: 50%;
+  margin: -47.5px 0 0 -47.5px; /* Tam merkeze hizalama */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  color: #fff;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cat-tile .ct-icon { font-size: 1.6rem; margin-bottom: 0.2rem; }
+.cat-tile .ct-check { position: absolute; bottom: 8px; font-size: 0.65rem; background: rgba(0,0,0,0.5); padding: 0.1rem 0.4rem; border-radius: 999px; }
+
+/* 6 Kategoriyi Yörüngeye Kusursuz Dağıtma Matematiği */
+.cat-tile:nth-child(1) { transform: rotate(0deg) translateY(-160px) rotate(0deg); }
+.cat-tile:nth-child(2) { transform: rotate(60deg) translateY(-160px) rotate(-60deg); }
+.cat-tile:nth-child(3) { transform: rotate(120deg) translateY(-160px) rotate(-120deg); }
+.cat-tile:nth-child(4) { transform: rotate(180deg) translateY(-160px) rotate(-180deg); }
+.cat-tile:nth-child(5) { transform: rotate(240deg) translateY(-160px) rotate(-240deg); }
+.cat-tile:nth-child(6) { transform: rotate(300deg) translateY(-160px) rotate(-300deg); }
+
+/* Hover Efekti (Büyüme ve Parlama) */
+.cat-tile:hover:not(.done):not(:disabled) {
+  border-color: #fff;
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+  z-index: 10;
+}
+/* nth-child transform kullandığımız için hover'da translateY değerini koruyarak sadece scale ekliyoruz */
+.cat-tile:nth-child(1):hover:not(.done):not(:disabled) { transform: rotate(0deg) translateY(-160px) rotate(0deg) scale(1.15); }
+.cat-tile:nth-child(2):hover:not(.done):not(:disabled) { transform: rotate(60deg) translateY(-160px) rotate(-60deg) scale(1.15); }
+.cat-tile:nth-child(3):hover:not(.done):not(:disabled) { transform: rotate(120deg) translateY(-160px) rotate(-120deg) scale(1.15); }
+.cat-tile:nth-child(4):hover:not(.done):not(:disabled) { transform: rotate(180deg) translateY(-160px) rotate(-180deg) scale(1.15); }
+.cat-tile:nth-child(5):hover:not(.done):not(:disabled) { transform: rotate(240deg) translateY(-160px) rotate(-240deg) scale(1.15); }
+.cat-tile:nth-child(6):hover:not(.done):not(:disabled) { transform: rotate(300deg) translateY(-160px) rotate(-300deg) scale(1.15); }
+
+/* Kazanılmış ve Pasif Durumlar */
+.cat-tile.done { opacity: 0.4; cursor: default; }
+.cat-tile.done::after { content: '✓ EARNED'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.05em; border-radius: 50%; z-index: 5; }
+.cat-tile:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Mobil Ekranlar İçin Çemberi Küçültme */
+@media(max-width: 500px) {
+  .cat-tiles { width: 260px; height: 260px; margin: 2.5rem auto; }
+  .cat-tile:nth-child(1) { transform: rotate(0deg) translateY(-130px) rotate(0deg); }
+  .cat-tile:nth-child(2) { transform: rotate(60deg) translateY(-130px) rotate(-60deg); }
+  .cat-tile:nth-child(3) { transform: rotate(120deg) translateY(-130px) rotate(-120deg); }
+  .cat-tile:nth-child(4) { transform: rotate(180deg) translateY(-130px) rotate(-180deg); }
+  .cat-tile:nth-child(5) { transform: rotate(240deg) translateY(-130px) rotate(-240deg); }
+  .cat-tile:nth-child(6) { transform: rotate(300deg) translateY(-130px) rotate(-300deg); }
+  
+  .cat-tile:nth-child(1):hover:not(.done):not(:disabled) { transform: rotate(0deg) translateY(-130px) rotate(0deg) scale(1.1); }
+  .cat-tile:nth-child(2):hover:not(.done):not(:disabled) { transform: rotate(60deg) translateY(-130px) rotate(-60deg) scale(1.1); }
+  .cat-tile:nth-child(3):hover:not(.done):not(:disabled) { transform: rotate(120deg) translateY(-130px) rotate(-120deg) scale(1.1); }
+  .cat-tile:nth-child(4):hover:not(.done):not(:disabled) { transform: rotate(180deg) translateY(-130px) rotate(-180deg) scale(1.1); }
+  .cat-tile:nth-child(5):hover:not(.done):not(:disabled) { transform: rotate(240deg) translateY(-130px) rotate(-240deg) scale(1.1); }
+  .cat-tile:nth-child(6):hover:not(.done):not(:disabled) { transform: rotate(300deg) translateY(-130px) rotate(-300deg) scale(1.1); }
+}
+/* Question panel */
+.q-panel{background:var(--surface);border:1px solid var(--border);border-radius:1.5rem;padding:1.5rem 1.75rem;max-width:960px;width:100%;animation:slideUp .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.q-header{display:flex;align-items:center;gap:.7rem;margin-bottom:.9rem;flex-wrap:wrap;}
+.q-cat-badge{padding:.32rem 1rem;border-radius:999px;font-size:.72rem;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.06em;}
+.q-mode-badge{font-size:.72rem;font-weight:900;padding:.32rem .9rem;border-radius:999px;letter-spacing:.05em;}
+.mode-normal{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.3);}
+.mode-steal{background:rgba(245,200,66,.2);color:var(--gold);border:1px solid rgba(245,200,66,.3);}
+.mode-shock{background:rgba(255,107,53,.2);color:#ff9a6c;border:1px solid rgba(255,107,53,.3);}
+.q-who{font-size:.78rem;color:var(--muted);font-weight:700;margin-left:auto;}
+.q-num{font-size:.75rem;color:var(--muted);margin-bottom:.35rem;}
+.q-text{font-size:1.15rem;font-weight:900;line-height:1.5;margin-bottom:.45rem;}
+.q-flavor{font-size:.82rem;color:var(--muted);font-style:italic;line-height:1.55;margin-bottom:1.2rem;padding:.6rem .9rem;background:var(--surface2);border-radius:.6rem;border-left:3px solid var(--border);}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.9rem;}
+@media(max-width:500px){.ans-grid{grid-template-columns:1fr;}}
+.ans-btn{background:var(--surface2);border:2px solid var(--border);border-radius:.8rem;padding:.85rem;color:var(--text);font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;text-align:left;transition:all .15s;line-height:1.4;}
+.ans-btn:hover:not(:disabled){border-color:var(--gold);background:rgba(245,200,66,.08);transform:translateX(5px);}
+.ans-btn.correct{background:rgba(34,197,94,.2);border-color:#22c55e;color:#86efac;animation:correctBounce .5s;}
+.ans-btn.wrong{background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5;}
+.ans-btn.reveal-correct{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);color:#86efac;}
+.ans-btn:disabled{cursor:default;}
+@keyframes correctBounce{0%,100%{transform:scale(1);}40%{transform:scale(1.04);}70%{transform:scale(.97);}}
+
+/* Feedback */
+.feedback{display:none;border-radius:.9rem;padding:1rem 1.2rem;line-height:1.65;font-size:.87rem;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.feedback.correct{background:rgba(34,197,94,.12);border-left:4px solid #22c55e;}
+.feedback.wrong{background:rgba(239,68,68,.1);border-left:4px solid #ef4444;}
+.feedback.show{display:block;}
+.civic-note{color:var(--gold);font-weight:800;margin-top:.5rem;font-size:.84rem;line-height:1.6;}
+.shock-note{color:#ff9a6c;font-weight:800;margin-top:.5rem;font-size:.88rem;line-height:1.6;background:rgba(255,107,53,.08);padding:.6rem .8rem;border-radius:.5rem;border-left:3px solid #ff6b35;}
+
+/* Next button */
+.btn-next{display:none;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border:none;color:#fff;font-family:'Boogaloo',cursive;font-size:1.15rem;padding:.65rem 2.5rem;border-radius:999px;cursor:pointer;margin-top:.9rem;transition:transform .15s;letter-spacing:.03em;}
+.btn-next:hover{transform:scale(1.05);}
+.btn-next.show{display:inline-block;}
+.btn-next.green{background:linear-gradient(135deg,#22c55e,#16a34a);}
+.btn-next.red{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+
+/* ─── WINNER ─── */
+#winner{flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1.5rem;text-align:center;}
+.win-emoji{font-size:6rem;animation:popIn .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.win-title{font-family:'Boogaloo',cursive;font-size:3rem;line-height:1.1;}
+.win-sub{color:var(--muted);font-size:1rem;max-width:440px;line-height:1.7;}
+.final-scores{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;max-width:620px;}
+.fs-chip{background:var(--surface);border:2px solid var(--border);border-radius:.9rem;padding:.65rem 1.1rem;display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:.88rem;}
+.fs-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;}
+.btn-row{display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center;}
+
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:999;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ─── ABOUT BUTTON (persistent top-right) ─── */
+#about-btn{
+  position:fixed;top:1rem;right:1rem;z-index:500;
+  background:var(--surface);border:1.5px solid var(--border);
+  color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:.78rem;padding:.4rem .9rem;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;gap:.4rem;transition:all .2s;
+  letter-spacing:.03em;
+}
+#about-btn:hover{border-color:var(--gold);color:var(--gold);}
+#about-btn .ab-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#3b82f6,#003399);flex-shrink:0;
+}
+
+/* ─── SIDEBAR OVERLAY ─── */
+#sidebar-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:600;opacity:0;pointer-events:none;
+  transition:opacity .3s ease;backdrop-filter:blur(3px);
+}
+#sidebar-overlay.open{opacity:1;pointer-events:all;}
+
+/* ─── SIDEBAR PANEL ─── */
+#sidebar{
+  position:fixed;top:0;right:0;height:100%;width:min(420px,95vw);
+  background:var(--surface);border-left:1px solid var(--border);
+  z-index:700;transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+#sidebar.open{transform:translateX(0);}
+
+.sb-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 1.4rem;border-bottom:1px solid var(--border);
+  background:var(--surface2);flex-shrink:0;
+}
+.sb-header h2{font-family:'Boogaloo',cursive;font-size:1.4rem;color:var(--gold);}
+.sb-close{
+  background:none;border:1.5px solid var(--border);color:var(--muted);
+  width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.sb-close:hover{border-color:var(--text);color:var(--text);}
+
+.sb-body{padding:1.4rem;display:flex;flex-direction:column;gap:1.4rem;}
+
+/* Logos row */
+.sb-logos{
+  display:flex;align-items:center;justify-content:center;
+  gap:1.2rem;flex-wrap:wrap;
+  padding:1rem;background:rgba(255,255,255,.04);
+  border-radius:1rem;border:1px solid var(--border);
+}
+.sb-logo-item{display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.sb-logo-item img{
+  object-fit:contain;border-radius:.5rem;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));
+}
+.sb-logo-item span{font-size:.65rem;color:var(--muted);font-weight:700;text-align:center;letter-spacing:.04em;}
+
+/* Section blocks */
+.sb-section{display:flex;flex-direction:column;gap:.5rem;}
+.sb-section-title{
+  font-family:'Boogaloo',cursive;font-size:1rem;color:var(--gold);
+  display:flex;align-items:center;gap:.4rem;
+}
+.sb-section p{font-size:.84rem;color:var(--muted);line-height:1.7;}
+.sb-section strong{color:var(--text);}
+
+/* Project badge */
+.sb-project-badge{
+  background:linear-gradient(135deg,rgba(0,51,153,.25),rgba(255,204,0,.1));
+  border:1px solid rgba(0,102,204,.35);border-radius:.9rem;
+  padding:.9rem 1rem;display:flex;align-items:center;gap:.75rem;
+}
+.sb-project-badge .badge-icon{font-size:1.6rem;flex-shrink:0;}
+.sb-project-badge .badge-text{font-size:.83rem;line-height:1.6;}
+.sb-project-badge .badge-text strong{color:#93c5fd;display:block;font-size:.9rem;margin-bottom:.1rem;}
+
+/* Student chips */
+.sb-students{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.3rem;}
+.sb-student{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:999px;padding:.28rem .8rem;
+  font-size:.78rem;font-weight:800;color:var(--text);
+}
+
+/* Divider */
+.sb-divider{height:1px;background:var(--border);}
+
+.sb-footer{
+  margin-top:auto;padding:.9rem 1.4rem;border-top:1px solid var(--border);
+  font-size:.72rem;color:var(--muted);text-align:center;line-height:1.6;
+  flex-shrink:0;
+}
+/* BUZLU CAM EFEKTİ (Tüm Paneller İçin Ortak Estetik) */
+.rules-preview, .player-card, .player-strip-card, .status-bar, .cat-board, .q-panel, #sidebar {
+  background: var(--surface) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Soru şıklarını ve metin kutularını daha modern yapma */
+.ans-btn, .name-input {
+  background: rgba(0, 0, 0, 0.2) !important;
+  border: 1px solid var(--border) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.ans-btn:hover:not(:disabled) {
+  border-color: var(--gold) !important;
+  background: rgba(212, 175, 55, 0.15) !important;
+}
+/* ─── HARİTA MERKEZİ (ÇEKİRDEK) ─── */
+.cat-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.3);
+  z-index: 1; /* Gezegenlerin altında kalması için */
+  animation: corePulse 4s infinite alternate;
+}
+
+@keyframes corePulse {
+  from { box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.3); }
+  to { box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 15px 40px rgba(0,0,0,0.6); }
+}
+
+.core-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.3rem;
+  color: #000; margin-bottom: 0.4rem;
+}
+.core-name {
+  font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.9rem;
+  text-align: center; max-width: 120px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.core-score {
+  font-size: 0.75rem; color: var(--muted); font-weight: 700; margin-top: 0.2rem;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+
+/* Mobil için merkezi küçültme */
+@media(max-width: 500px) {
+  .cat-core { width: 110px; height: 110px; }
+  .core-avatar { width: 32px; height: 32px; font-size: 1rem; }
+  .core-name { font-size: 0.8rem; }
+}
+/* ─── SORU PANELİ MODERNİZASYONU ─── */
+.q-header {
+  margin-bottom: 1.2rem; 
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* Şık bir ayırıcı çizgi */
+  padding-bottom: 0.8rem;
+}
+
+.q-text {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 1.35rem; /* Soruyu biraz daha büyüttük */
+  font-weight: 800;
+  line-height: 1.4;
+  margin-bottom: 0.8rem;
+  color: #ffffff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6); /* Okunabilirliği artıran hafif derinlik */
+}
+
+.q-flavor {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  padding: 0.8rem 1.2rem;
+  background: rgba(255, 255, 255, 0.03); /* Cama kazınmış hissi veren arka plan */
+  border-radius: 0.5rem;
+  border-left: 3px solid var(--gold) !important; /* Zarif altın rengi vurgu çizgisi */
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ABOUT BUTTON -->
+<button id="about-btn" onclick="toggleSidebar()">
+  <span class="ab-dot"></span>About This Project
+</button>
+
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-header">
+    <h2>ℹ️ About This Game</h2>
+    <button class="sb-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sb-body">
+
+    <!-- Logos -->
+    <div class="sb-logos">
+      <div class="sb-logo-item">
+        <img src="https://w7.pngwing.com/pngs/116/836/png-transparent-european-schools-etwinning-european-schools-teacher-twine-purple-text-class.png"
+          alt="eTwinning" width="110" height="50" style="width:110px;height:50px;">
+        <span>eTwinning</span>
+      </div>
+      <div class="sb-logo-item">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Flag_of_Europe.svg/1920px-Flag_of_Europe.svg.png"
+          alt="European Union" width="72" height="48" style="width:72px;height:48px;border-radius:.3rem;">
+        <span>European Union</span>
+      </div>
+      <div class="sb-logo-item">
+        <img src="https://school-education.ec.europa.eu/sites/default/files/styles/large/public/2025-11/whatsapp_image_2025-10-17_at_21.43.50_1_0.jpeg?itok=t3to5zSz"
+          alt="Global Citizens of Tomorrow" width="64" height="64" style="width:64px;height:64px;border-radius:.6rem;">
+        <span>Project Logo</span>
+      </div>
+    </div>
+
+    <!-- Project badge -->
+    <div class="sb-project-badge">
+      <div class="badge-icon">🌍</div>
+      <div class="badge-text">
+        <strong>Global Citizens of Tomorrow</strong>
+        An eTwinning project connecting students across Europe to explore civic values, digital rights, and shared responsibilities as future citizens of the world.
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <!-- About the game -->
+    <div class="sb-section">
+      <div class="sb-section-title">🎮 About NPC No More</div>
+      <p>
+        <strong>NPC No More</strong> is a competitive civic trivia board game built as part of the
+        <strong>Global Citizens of Tomorrow</strong> eTwinning project.
+        The questions were researched and written by students, covering six core citizenship topics:
+        Democracy, Rights, Community, Digital Citizenship, Environment, and Justice.
+      </p>
+      <p>
+        The game challenges players to move beyond passive spectatorship — to stop being NPCs in their own civic story — and become informed, engaged, and empowered citizens.
+      </p>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <!-- Students -->
+    <div class="sb-section">
+      <div class="sb-section-title">✏️ Created By</div>
+      <p>Questions prepared and the game developed by students of<br>
+        <strong>Lüleburgaz Atatürk Anadolu Lisesi</strong>, Türkiye:
+      </p>
+      <div class="sb-students">
+        <span class="sb-student">🎓 Aybars</span>
+        <span class="sb-student">🎓 Mert</span>
+        <span class="sb-student">🎓 Gökdeniz</span>
+        <span class="sb-student">🎓 Ozan</span>
+      </div>
+      <p style="margin-top:.6rem;">Under the guidance of their teacher,<br><strong>Adem Celep</strong>.</p>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <!-- eTwinning note -->
+    <div class="sb-section">
+      <div class="sb-section-title">🤝 eTwinning</div>
+      <p>
+        eTwinning is the community for schools in Europe, supported by the European Commission.
+        It connects teachers and students across borders to collaborate on shared educational projects.
+        <strong>NPC No More</strong> was built as a collaborative activity within this framework.
+      </p>
+    </div>
+
+  </div>
+  <div class="sb-footer">
+    © Lüleburgaz Atatürk Anadolu Lisesi · Global Citizens of Tomorrow · eTwinning
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-logo">NPC No More</div>
+  <div class="home-sub">The Civic Trivia Board Game</div>
+  <p class="home-desc">Stop being a background character in your own world. 2–4 players compete to earn one token from each of the 6 citizenship categories. The first player to collect all 6 wins the republic. 🏛️</p>
+  <div class="cat-pills">
+    <span class="pill" style="background:var(--cat-democracy)">🗳️ Democracy</span>
+    <span class="pill" style="background:var(--cat-rights)">📜 Rights</span>
+    <span class="pill" style="background:var(--cat-community)">🤝 Community</span>
+    <span class="pill" style="background:var(--cat-digital)">📱 Digital</span>
+    <span class="pill" style="background:var(--cat-environment)">🌍 Environment</span>
+    <span class="pill" style="background:var(--cat-justice)">⚖️ Justice</span>
+  </div>
+  <div class="rules-preview">
+    <h3>📋 How to Play</h3>
+    <ul>
+      <li>Each player must earn <strong>one token per category</strong> — collect all 6 to win.</li>
+      <li>On your turn, pick a category from the board and answer the question.</li>
+      <li><strong>Correct answer</strong> → earn that category's token (if not already earned) and pick again.</li>
+      <li><strong>Wrong answer</strong> → the correct answer is revealed, the turn passes to the next player.</li>
+      <li>You can still pick a category you've already won — but you won't earn its token again.</li>
+      <li>💥 Some questions carry a <strong>Shock Factor</strong> — jaw-dropping historical context revealed after the answer.</li>
+    </ul>
+  </div>
+  <button class="btn-mega" onclick="showScreen('setup')">Set Up Game ▶</button>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="setup">
+  <div class="setup-title">👥 Player Setup</div>
+  <div class="player-count-row">
+    <label>Number of Players:</label>
+    <button class="count-btn active" id="cnt2" onclick="setCount(2)">2</button>
+    <button class="count-btn" id="cnt3" onclick="setCount(3)">3</button>
+    <button class="count-btn" id="cnt4" onclick="setCount(4)">4</button>
+  </div>
+  <div class="players-grid" id="players-grid"></div>
+  <button class="btn-start-game" onclick="startGame()">Launch Game 🚀</button>
+  <button class="btn-outline" onclick="showScreen('home')">← Back</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game">
+  <div class="players-strip" id="players-strip"></div>
+  <div class="status-bar" id="status-bar">Loading…</div>
+  <div class="cat-board" id="cat-board">
+    <div class="board-hdr">
+      <h2 id="board-title">Pick a Category</h2>
+      <p id="board-sub"></p>
+    </div>
+    <div class="cat-tiles" id="cat-tiles"></div>
+  </div>
+  <div class="q-panel" id="q-panel" style="display:none">
+    <div class="q-header">
+      <span class="q-cat-badge" id="q-badge"></span>
+      <span class="q-mode-badge" id="q-mode-badge"></span>
+      <span class="q-who" id="q-who"></span>
+    </div>
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-flavor" id="q-flavor"></div>
+    <div class="ans-grid" id="ans-grid"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btn-next"></button>
+  </div>
+</div>
+
+<!-- WINNER -->
+<div class="screen" id="winner">
+  <div class="win-emoji">🏆</div>
+  <div class="win-title" id="win-title"></div>
+  <div class="win-sub" id="win-sub"></div>
+  <div class="final-scores" id="final-scores"></div>
+  <div class="btn-row">
+    <button class="btn-mega" onclick="restartSame()">Play Again 🔄</button>
+    <button class="btn-outline" onclick="showScreen('setup')">New Setup</button>
+    <button class="btn-outline" onclick="showScreen('home')">Home</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  PALETTE
+// ═══════════════════════════════════════════════════════
+const PALETTE=[
+  {hex:'#ff4d6d',name:'Red'},{hex:'#4dc9ff',name:'Cyan'},
+  {hex:'#a8ff3e',name:'Lime'},{hex:'#ffb347',name:'Orange'},
+  {hex:'#c084fc',name:'Purple'},{hex:'#f472b6',name:'Pink'},
+  {hex:'#34d399',name:'Mint'},{hex:'#fbbf24',name:'Gold'},
+];
+
+// ═══════════════════════════════════════════════════════
+//  CATEGORY META
+// ═══════════════════════════════════════════════════════
+const CATS={
+  democracy: {label:'Democracy & Voting',    icon:'🗳️', color:'var(--cat-democracy)', hex:'#3b82f6'},
+  rights:    {label:'Rights & Responsibilities', icon:'📜', color:'var(--cat-rights)', hex:'#f59e0b'},
+  community: {label:'Community & Empathy',   icon:'🤝', color:'var(--cat-community)', hex:'#10b981'},
+  digital:   {label:'Digital Citizenship',   icon:'📱', color:'var(--cat-digital)', hex:'#8b5cf6'},
+  environment:{label:'Environment',          icon:'🌍', color:'var(--cat-environment)', hex:'#22c55e'},
+  justice:   {label:'Justice & Equality',    icon:'⚖️', color:'var(--cat-justice)', hex:'#ef4444'},
+};
+
+// ═══════════════════════════════════════════════════════
+//  QUESTION BANK  (shock:true flags the Shock Factor Qs)
+// ═══════════════════════════════════════════════════════
+const QB={
+
+democracy:[
+  {q:"In Minecraft, you and your friends can vote to kick a griefer from your private server. In real life, what's the equivalent power citizens have over bad leaders?",
+   flavor:"Yes, your Minecraft experience was secretly civics class all along.",
+   a:["Voting in elections","Posting a rant on TikTok","Starting a petition that gets 1 like","Crying about it"],c:0,
+   fb:"Voting in elections is how citizens remove leaders who aren't doing their job.",
+   civic:"💡 The vote is your most powerful tool in a democracy. Use it when you're old enough — it's literally your power to shape who runs the country."},
+
+  {q:"A viral TikTok says 'voting doesn't matter because my one vote won't change anything.' This reasoning is known as the…",
+   flavor:"This take lives rent-free in comment sections. Challenging it is a civic act.",
+   a:["Throwaway Vote Fallacy","Paradox of Participation","Galaxy-Brain Syndrome","Voter's Dilemma"],c:0,
+   fb:"Elections have been won by fewer than 1,000 votes. Every mass movement was built from individuals who believed their action counted.",
+   civic:"💡 Don't ghost democracy. Your one vote is part of millions."},
+
+  {q:"'Democracy' literally means what in Greek?",
+   flavor:"Spoiler: it's not 'rule by whoever yells loudest in the group chat.'",
+   a:["Rule of the people","Rule of the wealthy","Rule of the smartest","Organized chaos"],c:0,
+   fb:"'Demos' = people, 'kratos' = power/rule. Democracy = rule of the people.",
+   civic:"💡 Democracy only works if the people actually participate. Low turnout means less 'demos.'"},
+
+  {q:"In most democratic countries, what is the minimum voting age in national elections?",
+   flavor:"Same age your country suddenly expects you to understand how taxes work.",
+   a:["18","16","21","25"],c:0,
+   fb:"In most countries it's 18, though Scotland and Wales allow 16-year-olds in some elections.",
+   civic:"💡 Your generation's future, your vote. And yes, it actually counts."},
+
+  {q:"Freedom of the press means journalists can report on the government without being jailed. Why does this matter to someone scrolling TikTok?",
+   flavor:"You learned about that corruption scandal from a video with a trending sound.",
+   a:["Without it, the only 'news' you'd get is government-approved propaganda","It means TikTok can never be banned","Journalists get free Wi-Fi","It doesn't — just keep scrolling"],c:0,
+   fb:"Press freedom keeps power accountable. Without it, your information diet is controlled by whoever is in charge.",
+   civic:"💡 A free press is democracy's immune system. When it goes, democratic backsliding follows quickly."},
+
+  {q:"A referendum is when citizens vote directly on a specific issue. Which famous event was a referendum?",
+   flavor:"One of these caused years of headlines, memes, and extremely long passport office queues.",
+   a:["Brexit — the UK's vote to leave the EU","The 2023 Super Bowl halftime show","Elon Musk buying Twitter","The invention of homework"],c:0,
+   fb:"Brexit was a 2016 referendum where UK citizens voted directly on EU membership.",
+   civic:"💡 Referenda give citizens direct say on huge decisions. The stakes are real — it's like a server poll that actually ends real servers."},
+
+  {q:"Gerrymandering — when politicians manipulate voting district borders to favor their party — gets its name because Governor Gerry's district looked like a…",
+   flavor:"This man accidentally invented political art.",
+   a:["Salamander","Dragon","Pretzel","Cursed Minecraft biome"],c:0,
+   fb:"Gerry + salamander = gerrymander! The district's shape on the map literally looked like one.",
+   civic:"💡 Gerrymandering can dilute or erase your vote's power. It's a real threat to fair elections."},
+
+  {q:"In a healthy democracy, opposition parties — those NOT in power — serve what main purpose?",
+   flavor:"Think of them as the person in your friend group who says 'actually, wait' before everyone makes a terrible decision.",
+   a:["Checking and challenging the government's decisions","Losing elections for fun","Making the ruling party look better by comparison","Filling parliament seats so it doesn't look empty"],c:0,
+   fb:"Opposition parties hold government accountable, propose alternatives, and prevent unchecked power.",
+   civic:"💡 A government with no real opposition is a dictatorship with extra steps."},
+
+  {q:"Civic engagement beyond just voting includes which of the following?",
+   flavor:"'I shared a post' counts as a start, but let's be real — there's more.",
+   a:["Volunteering, attending town halls, petitioning, and community organizing","Having very strong opinions in the comments section","Watching political documentaries while eating snacks","Owning a flag"],c:0,
+   fb:"Civic engagement covers the full range of ways people shape their communities — from volunteering to running for office.",
+   civic:"💡 Democracy is a full-time relationship, not a once-every-few-years situationship."},
+
+  {q:"Proportional representation is an electoral system where parties receive seats based on their share of the total vote. Its main advantage over 'winner-takes-all' is…",
+   flavor:"In some winner-takes-all systems, you can win a majority of seats with as little as 35% of the vote.",
+   a:["Smaller parties and minority viewpoints get representation in parliament","Elections are faster to count","There are fewer political parties to confuse voters","The winning party gets more power to govern"],c:0,
+   fb:"Proportional systems tend to produce parliaments that better reflect the actual range of voters' preferences.",
+   civic:"💡 How votes translate into power is a design choice. Electoral systems shape who gets heard in a democracy."},
+
+  // SHOCK FACTOR — Swiss women vote
+  {q:"Women in Switzerland — one of the world's oldest and most famous democracies — gained the right to vote in federal elections in what year?",
+   flavor:"Switzerland has been a 'democracy' since 1291. Just let that gap sink in.",
+   a:["1971","1920","1945","1963"],c:0,
+   fb:"Swiss women couldn't vote in federal elections until 1971. In some cantons, women couldn't vote in local elections until 1990.",
+   civic:"⚡ SHOCK FACTOR: The 'world's oldest democracy' ran for 680 years with half its population excluded. Democracy doesn't automatically include everyone — it has to be actively fought for, repeatedly.",shock:true},
+
+  // SHOCK FACTOR — US Senate women
+  {q:"Throughout its entire history (1789 to present), approximately what percentage of all US senators have been women?",
+   flavor:"The US Senate has existed for over 230 years. The number might surprise you.",
+   a:["About 3%","About 15%","About 25%","About 40%"],c:0,
+   fb:"As of 2024, only about 3% of all senators throughout US history have been women — despite women being 51% of the population.",
+   civic:"⚡ SHOCK FACTOR: It took until 1992 — dubbed 'The Year of the Woman' — for the Senate to have just 6 female members at once. Political representation in power still has a very, very long way to go.",shock:true},
+
+  {q:"Which historical event is considered one of the first large-scale uses of organized non-violent civil disobedience to achieve political change?",
+   flavor:"This one shaped the strategy used by movements across the world for the next century.",
+   a:["Gandhi's Salt March in 1930 India","The French Revolution storming of the Bastille","The signing of the Magna Carta","The Boston Tea Party"],c:0,
+   fb:"Gandhi's 1930 Salt March was a 240-mile walk to the sea to make salt illegally, defying British colonial law — and it sparked a global model of non-violent resistance.",
+   civic:"💡 Non-violent civic action has toppled empires. Strategy and numbers matter more than weapons."},
+
+  {q:"The concept of 'checks and balances' in a democracy means that…",
+   flavor:"This is basically what prevents any one branch of government from going full final boss.",
+   a:["Different branches of government limit each other's power","The government checks your balance before granting loans","Voters balance the scales by showing up every four years","Parliament can only spend what it taxes"],c:0,
+   fb:"Checks and balances divide power among legislative, executive, and judicial branches so no single entity can dominate.",
+   civic:"💡 The whole system is designed so that ambition counters ambition. It only works when people use those levers."},
+
+  {q:"When a government is described as 'authoritarian,' it means…",
+   flavor:"Subtle signs often appear before the dramatic ones. Recognizing them matters.",
+   a:["It concentrates power, suppresses opposition, and limits civil liberties","It has very strict rules about authority","It is very efficient at making laws","It prioritizes national security above all else"],c:0,
+   fb:"Authoritarian governments centralize power and suppress dissent — often gradually, which is why recognizing early warning signs is a civic skill.",
+   civic:"💡 Democracy requires active defense. Knowing what it looks like when it erodes is the first step to stopping it."},
+
+  {q:"Voter turnout in most established democracies has been declining for decades. The most evidence-backed explanation is…",
+   flavor:"The answer is probably more nuanced than either 'people are lazy' or 'the system is rigged.'",
+   a:["Declining trust in institutions and a sense that elections don't change outcomes","People are simply too busy","Social media has replaced political engagement","Young people are inherently apathetic"],c:0,
+   fb:"Research consistently identifies institutional distrust and a sense of political inefficacy — feeling one's vote doesn't matter — as the primary drivers of declining turnout.",
+   civic:"💡 Turnout is a system design problem as much as a motivation problem. Easy registration, accessible polling, and trust in results all raise it."},
+
+  {q:"'One person, one vote' is a democratic principle that means…",
+   flavor:"Sounds obvious. It wasn't always, and in some places it still isn't.",
+   a:["Every citizen's vote carries equal weight regardless of wealth or status","Everyone must vote on every issue personally","Voting can only happen once every four years","Political parties each get one collective vote"],c:0,
+   fb:"The principle challenged systems where property owners had multiple votes, or where some constituencies had far more voters per representative than others.",
+   civic:"💡 Political equality is a design goal, not an automatic feature. It took centuries of struggle to establish and still requires protection."},
+
+  {q:"A constitutional monarchy differs from an absolute monarchy in that…",
+   flavor:"One of these is Denmark today. The other is a historical cautionary tale.",
+   a:["The monarch's powers are limited by a constitution and elected parliament","The monarch chooses the constitution's contents","The monarch is elected by the public","Constitutional monarchies have no royal family"],c:0,
+   fb:"In constitutional monarchies like the UK, Sweden, or Japan, the monarch is largely a ceremonial figure and real power lies with elected representatives.",
+   civic:"💡 The form of government matters less than whether power is genuinely accountable. A democracy can fail; a monarchy can protect rights."},
+],
+
+rights:[
+  {q:"Your school tries to ban students from wearing certain cultural hairstyles. Under most human rights laws, this likely violates students' right to…",
+   flavor:"Yes, this has actually happened in real schools around the world. It is exactly as ridiculous as it sounds.",
+   a:["Freedom of expression and cultural identity","The right to be chronically online","Due process in lunchtime disputes","Free Wi-Fi on campus"],c:0,
+   fb:"Cultural hairstyles are protected under freedom of expression and cultural identity in many jurisdictions.",
+   civic:"💡 Rights aren't abstract — they show up in your school hallway. Know them so you can use them."},
+
+  {q:"The Geneva Conventions protect the rights of people during wartime. Which people do they protect?",
+   flavor:"International law: it exists, it matters, and it's not just a boring chapter in a textbook.",
+   a:["Prisoners of war and civilians","Only soldiers from winning countries","Only nations with the largest military budgets","Nobody — it's just a suggestion"],c:0,
+   fb:"The Geneva Conventions protect prisoners of war, the wounded, and civilians from inhumane treatment during armed conflict.",
+   civic:"💡 Violations are war crimes and can be prosecuted. The floor of human dignity exists even in war."},
+
+  {q:"The Universal Declaration of Human Rights was adopted by the United Nations in what year?",
+   flavor:"Written in the immediate shadow of the worst war in human history — the world was highly motivated.",
+   a:["1948","1776","1919","2001"],c:0,
+   fb:"The UDHR was adopted on December 10, 1948 — Human Rights Day — in direct response to World War II and the Holocaust.",
+   civic:"💡 It remains the foundation of international human rights law and has inspired over 70 subsequent treaties."},
+
+  {q:"Before searching your home, police in most democracies generally need…",
+   flavor:"'The vibe felt off' is not, legally speaking, a valid reason.",
+   a:["A search warrant signed by a judge","A really good hunch","Permission from your most responsible-seeming neighbor","A strongly worded letter"],c:0,
+   fb:"Police need a warrant based on probable cause — this protects citizens from arbitrary state power.",
+   civic:"💡 This right exists because governments have historically abused the power to search. Know it."},
+
+  {q:"Freedom of speech protects you from what, exactly?",
+   flavor:"If your answer was 'everything,' you've probably lost at least one online debate in the past month.",
+   a:["Government censorship — not from social, employer, or platform consequences","Literally anything you want to say, everywhere","Only things said in public places","All forms of criticism or disagreement"],c:0,
+   fb:"Freedom of speech protects from government prosecution for your words — but your employer, school, or social platform can still respond to what you say.",
+   civic:"💡 Knowing what a right actually covers prevents both over-limiting and over-claiming it."},
+
+  {q:"The UN Convention on the Rights of the Child includes the right to…",
+   flavor:"Not 'infinite screentime' — although we know you've tried to argue that one.",
+   a:["Rest, leisure, and play","Never do homework","Unlimited snacks","Control the TV remote"],c:0,
+   fb:"Article 31 recognizes every child's right to rest, leisure, play, and cultural participation.",
+   civic:"💡 Play is literally a legally recognized right. 196 countries ratified this — and it binds them in law."},
+
+  {q:"Due process means that before the government can punish someone, it must follow…",
+   flavor:"Basically: the legal system has to actually do things properly, not just go full main-villain energy.",
+   a:["Fair, established legal procedures","Their gut feelings about who seems guilty","Whatever gets the fastest result","A coin flip, if impartial"],c:0,
+   fb:"Due process requires fair procedures, a right to a hearing, and protection against arbitrary punishment.",
+   civic:"💡 Due process is why 'innocent until proven guilty' exists. It protects the wrongly accused."},
+
+  {q:"Whistleblowers who expose wrongdoing in organizations have legal protection in many countries because…",
+   flavor:"It takes genuine courage to be the person in the group chat who says 'guys, this is actually illegal.'",
+   a:["Society benefits when corruption is exposed, even when it's inconvenient for those in power","They receive a special badge and government trophy","Employers are legally required to give them a pay rise","It makes for great Netflix documentaries"],c:0,
+   fb:"Accountability and transparency serve the public good — which is why protecting people who speak up is a legal principle in many democracies.",
+   civic:"💡 Civic courage is a real and historically impactful thing. Edward Snowden, Erin Brockovich, Frances Haugen — they all changed things."},
+
+  {q:"The right to protest in a democracy is protected — but which of these is generally NOT covered by that protection?",
+   flavor:"There is a line between speaking truth to power and other things.",
+   a:["Blocking emergency vehicles or inciting violence","Holding signs in public spaces","Chanting slogans outside a government building","Wearing matching protest T-shirts"],c:0,
+   fb:"Peaceful protest is protected, but actions that endanger others or incite violence fall outside those protections in most legal systems.",
+   civic:"💡 Understanding the limits of a right helps you exercise it effectively and safely."},
+
+  {q:"Which is an example of a 'positive right' — a right that requires the government to actively provide something?",
+   flavor:"Contrast this with a 'negative right,' which just requires the government to leave you alone.",
+   a:["The right to free public education","The right not to be arrested without cause","The right to own property","The right to religious freedom"],c:0,
+   fb:"Positive rights (healthcare, education, housing) require the state to actively provide something, while negative rights simply require the state to stay out of your life.",
+   civic:"💡 Debates about which rights governments are obliged to provide vs. just protect are at the heart of most modern political disagreements."},
+
+  // SHOCK — UNCRC
+  {q:"The UN Convention on the Rights of the Child is the most widely ratified human rights treaty in history. Which country has NOT ratified it?",
+   flavor:"Every country in the world has signed this treaty — except one.",
+   a:["The United States","North Korea","Saudi Arabia","Russia"],c:0,
+   fb:"The US helped draft the Convention but has never ratified it, primarily over concerns about conflicts with domestic law and parental rights.",
+   civic:"⚡ SHOCK FACTOR: The country that helped write the world's most important children's rights treaty won't formally commit to it. The US remains the only UN member state in this position.",shock:true},
+
+  // SHOCK — child labor
+  {q:"Child labor in hazardous conditions — children under 14 working in factories, mines, or fields — affects how many children globally today?",
+   flavor:"The temptation is to assume this is mostly in the past. It isn't.",
+   a:["Around 160 million","Around 10 million","Around 40 million","Around 5 million"],c:0,
+   fb:"According to the ILO and UNICEF, approximately 160 million children worldwide are engaged in child labor, with 63 million in hazardous work.",
+   civic:"⚡ SHOCK FACTOR: The clothes, phones, and food in wealthy countries are often produced by supply chains connected to child labor elsewhere. What you buy has a supply chain. Who made it?",shock:true},
+
+  {q:"Habeas corpus is a legal principle that means the government…",
+   flavor:"Latin for 'you shall have the body.' Sounds ominous. It's actually one of your most important rights.",
+   a:["Must formally charge a detained person or release them — no indefinite imprisonment without trial","Can hold suspects as long as needed for a full investigation","Must provide a doctor to all imprisoned individuals","Has to present physical evidence before making an arrest"],c:0,
+   fb:"Habeas corpus prevents governments from disappearing people into detention indefinitely. It's one of the oldest legal protections in existence.",
+   civic:"💡 When habeas corpus is suspended — as it sometimes has been in emergencies — legal scholars consider it one of the most dangerous erosions of civil liberty."},
+
+  {q:"Which international body was created specifically to prosecute individuals for genocide, war crimes, and crimes against humanity?",
+   flavor:"It was established in 2002. The fact that it needed to exist says something about the 20th century.",
+   a:["The International Criminal Court (ICC)","The UN Security Council","The International Court of Justice","Interpol"],c:0,
+   fb:"The ICC was established by the Rome Statute in 2002. Unlike the ICJ (which handles disputes between states), the ICC prosecutes individual people.",
+   civic:"💡 The ICC represents the idea that individual leaders can be held legally accountable for atrocities — not just defeated in war."},
+
+  {q:"'Social rights' (like housing, food, and healthcare) have been debated as human rights since the UDHR. Why are they sometimes called 'second-generation rights'?",
+   flavor:"The naming isn't about which matters more — it's about historical development.",
+   a:["They emerged in 20th-century political movements after civil and political rights were established","They are only guaranteed to citizens of second-world countries","They are considered secondary and less important than political rights","They apply from one's second decade of life"],c:0,
+   fb:"First-generation rights (civil/political) emerged from Enlightenment liberalism. Second-generation rights (social/economic) came from socialist and labor movements.",
+   civic:"💡 Whether basic necessities like housing and healthcare are 'rights' or 'privileges' is one of the most contested political debates today."},
+
+  {q:"A country that signs an international human rights treaty is called a 'state party.' What does ratifying a treaty legally mean for that country?",
+   flavor:"Signing and ratifying are two different things — a crucial distinction in international law.",
+   a:["The treaty's obligations become binding domestic law or at minimum legally respected commitments","The country agrees in principle but can ignore the treaty anytime","The treaty takes priority over all domestic laws immediately","The UN gains direct enforcement power over the country"],c:0,
+   fb:"Ratification means a country formally agrees to be bound by the treaty's obligations and must report on compliance.",
+   civic:"💡 Treaties without enforcement mechanisms rely heavily on political will and public pressure. Monitoring, reporting, and advocacy from citizens are what give them teeth."},
+
+  {q:"The right to privacy in the digital age is increasingly strained. Which legal ruling established that EU citizens have a 'right to be forgotten' online?",
+   flavor:"The idea that you can ask search engines to remove certain results about you still feels radical to some.",
+   a:["Google Spain v AEPD (2014), upheld by the EU's GDPR","Cambridge Analytica v Facebook (2018)","The Snowden Decision (2015)","The Net Neutrality Ruling (2016)"],c:0,
+   fb:"The 2014 Google Spain ruling established that individuals can request removal of outdated or irrelevant personal information from search results.",
+   civic:"💡 Privacy rights are actively being negotiated in courts right now. The digital version of your rights is still being written."},
+
+  {q:"Freedom of religion means not only that you can practice your faith, but also that…",
+   flavor:"The second part of this right is less obvious but equally important.",
+   a:["You cannot be compelled by the state to practice or financially support any religion","All religions must be treated equally by individuals","Religion can never influence public debate","Religious buildings are tax-exempt by default"],c:0,
+   fb:"Freedom of religion also protects freedom FROM religion — no state can compel belief or practice. This is the principle of secularism.",
+   civic:"💡 A state that privileges one religion over others or over non-belief is, by definition, not granting full religious freedom."},
+],
+
+community:[
+  {q:"A classmate is being bullied in the comments of a Roblox video. You see it, but don't act. The term for choosing to do nothing in this situation is…",
+   flavor:"Posting 'this is so wrong 😢' and immediately scrolling on also qualifies.",
+   a:["Bystander effect","Minecraft passive mode","Social ghosting","Neutral alignment"],c:0,
+   fb:"The bystander effect: the more witnesses present, the less likely any individual is to help — because everyone assumes someone else will.",
+   civic:"💡 Being a good community member means acting, not watching. This applies online and in person."},
+
+  {q:"Volunteering at a local food bank is a form of…",
+   flavor:"'Why would I do that?' — someone who has never experienced the serotonin rush of actually helping real people.",
+   a:["Community service and civic participation","Something parents force you to do on weekends","A tax write-off (not at your age, but okay)","A Roblox mini-game in real life"],c:0,
+   fb:"Volunteering is one of the most direct forms of civic participation — you're literally building your community.",
+   civic:"💡 Studies show volunteering also measurably improves mental health. Civic action and self-care are not opposites."},
+
+  {q:"'Cognitive empathy' (used in leadership and conflict resolution) means you can…",
+   flavor:"It's different from emotional empathy. Think: reading the room at a professional level.",
+   a:["Understand how someone thinks and feels without necessarily sharing their emotion","Cry whenever your friends cry","Read facial expressions perfectly on Zoom","Have a very meaningful sad Spotify playlist"],c:0,
+   fb:"Cognitive empathy means intellectually understanding another's perspective. It's distinct from emotional empathy (feeling what they feel) and is especially useful in tense civic situations.",
+   civic:"💡 Leaders and good citizens use cognitive empathy to bridge differences. You can practice it every single day."},
+
+  {q:"Your neighborhood has a serious littering problem. The most effective long-term solution for the community to implement is…",
+   flavor:"Not a furious 3 AM neighborhood Facebook post, though that is a time-honored community tradition.",
+   a:["A community clean-up program combined with better infrastructure, like more accessible bins","Passive-aggressive notes left on people's doors","Moving to a cleaner neighborhood","Cleaning everything yourself forever, never sleeping"],c:0,
+   fb:"Collective action with structural solutions — accessible bins, organized clean-ups, community ownership — beats individual frustration every time.",
+   civic:"💡 Community problems need community solutions. Getting neighbors involved creates change that lasts."},
+
+  {q:"Social capital refers to the networks, trust, and relationships within a community. Which scenario BUILDS social capital?",
+   flavor:"Think of it as XP for real-life communities — the more you build, the stronger the server.",
+   a:["Organizing a neighborhood watch, sports league, or community garden","Never leaving your house except to receive deliveries","Having 10,000 Instagram followers but zero local friends","Complaining about your neighbors to your other neighbors"],c:0,
+   fb:"Social capital builds when people connect, cooperate, and trust each other. Organized community activities are prime generators.",
+   civic:"💡 Communities with high social capital are more resilient during crises. Your local connections are literally your safety net."},
+
+  {q:"Which of these is a genuine example of active listening — actually hearing someone, not just waiting for your turn?",
+   flavor:"As opposed to the classic 'uh huh, yeah' while watching YouTube with one eye.",
+   a:["Reflecting back what the person said to check your understanding","Nodding continuously while thinking about what's for lunch","Looking at your phone but keeping both hands visible so they think you're listening","Saying 'okay but hear ME out' before they've finished speaking"],c:0,
+   fb:"Reflecting back shows the speaker they were heard and prevents misunderstandings from compounding.",
+   civic:"💡 Active listening is the foundation of conflict resolution and healthy communities. It is a skill, and you can practice it today."},
+
+  {q:"When a community faces a crisis like a flood or a local factory closure, the factor that most determines how well it recovers is…",
+   flavor:"It's not the heroic solo individual from action movies.",
+   a:["Pre-existing social cohesion and community networks","Having the fastest internet connection","Proximity to a major city","The number of motivational posters in the community center"],c:0,
+   fb:"Research consistently shows that communities with stronger social bonds recover faster from disasters than isolated ones.",
+   civic:"💡 Your relationships with neighbors are a form of emergency preparedness. Community IS resilience."},
+
+  {q:"A YouTuber with 2 million subscribers uses their platform to raise funds for a local homeless shelter. This is an example of…",
+   flavor:"Sometimes the algorithm accidentally makes the world a better place.",
+   a:["Leveraging social influence for community impact — a form of civic engagement","Clout chasing with extra steps","Charity that only matters if the camera is off","A tax strategy (possibly)"],c:0,
+   fb:"Using platforms and influence to benefit communities is a modern form of civic engagement — and research shows it's effective.",
+   civic:"💡 Influence is a resource. How you use your platform — even a small one — matters to real people."},
+
+  // From racial category: cultural appreciation
+  {q:"Cultural appropriation vs. cultural appreciation — what's the main difference?",
+   flavor:"This one comes up constantly in comment sections and deserves a real, nuanced answer.",
+   a:["Appropriation takes from a culture without credit or respect, often profiting from what that culture was once mocked for; appreciation engages respectfully and acknowledges origin","Appropriation is appreciation done by celebrities","There is no meaningful difference — all cultural exchange is equal","Appropriation is illegal; appreciation is officially encouraged"],c:0,
+   fb:"The line is largely about power, context, and respect: wearing a sacred cultural symbol as a Halloween costume vs. learning about its significance directly from that community.",
+   civic:"💡 Cultural exchange enriches everyone. Power dynamics and acknowledgement of origin are what separate respect from exploitation."},
+
+  // From racial category: microaggressions
+  {q:"Asking an Asian-American person 'No, where are you REALLY from?' after they say they're from your city is an example of…",
+   flavor:"These often come from people with good intentions — which is exactly what makes them worth understanding.",
+   a:["A microaggression — it subtly implies they can't truly be from here because of their appearance","A casual, friendly conversation starter","A genuine compliment about their international background","A reasonable question anyone might ask"],c:0,
+   fb:"The 'where are you really from' question sends a subtle but consistent message of 'otherness' — you don't belong here as much as other people do.",
+   civic:"💡 Impact matters regardless of intent. Learning to recognize microaggressions helps you avoid causing inadvertent harm."},
+
+  // From racial category: diversity vs inclusion
+  {q:"'Diversity' in a school or workplace means people of different backgrounds are present. 'Inclusion' means something different — what?",
+   flavor:"You can have diversity without inclusion. Think: being invited to the party vs. actually being welcomed at it.",
+   a:["Creating an environment where everyone can fully participate and belong, not just be present","Having more diverse candidates in hiring pipelines","Celebrating all cultural holidays equally","Having a designated diversity officer on staff"],c:0,
+   fb:"Diversity = representation. Inclusion = belonging. You can have one without the other, and without inclusion, diversity programs routinely fail.",
+   civic:"💡 True inclusion requires active structural change, not just counting heads. Ask: does everyone here have equal voice AND equal safety?"},
+
+  // From racial category: allyship
+  {q:"When a classmate of color says racism made them feel excluded at school, the most constructive response from a non-minority peer is…",
+   flavor:"'I've never seen racism at our school' is — to put it gently — not the move here.",
+   a:["Listen, believe their experience, and ask how you can support them","Tell them you personally judge everyone equally so the school can't be racist","Offer a comparison from your own experiences of exclusion to show you relate","Suggest they report it formally if it was actually serious enough"],c:0,
+   fb:"Listening and believing are the first steps. Centering your own experience or implicitly questioning theirs shuts down the conversation.",
+   civic:"💡 Allyship begins with listening. You don't have to have experienced something yourself to believe it happens."},
+
+  {q:"Deliberate democracy is an approach where community decisions are made after structured discussion and information-sharing rather than immediate voting. Its advantage is…",
+   flavor:"Think: what if instead of voting immediately on a complex issue, everyone actually had to learn about it first?",
+   a:["Better-informed decisions that reflect the full range of community needs and trade-offs","Slower decisions that most people will disagree with","More power for experts and less for ordinary citizens","Eliminating the need for elections altogether"],c:0,
+   fb:"Deliberative processes — like citizens' assemblies — have been used to successfully resolve divisive issues in countries like Ireland and Canada.",
+   civic:"💡 Informed conversation before decision-making produces better outcomes. This is true at a national level and in your school lunchroom."},
+
+  {q:"Intergenerational community programs pair young and elderly people together for mutual benefit. The evidence for their effectiveness shows…",
+   flavor:"Before you say 'cringe' — hear out why this is one of the most effective community models studied.",
+   a:["Reduced isolation for elderly people, improved empathy and communication skills for youth, and stronger community bonds overall","Young people always find them boring","They only work in wealthy communities","Both generations prefer to be in separate programs"],c:0,
+   fb:"Intergenerational programs consistently show benefits for mental health, social skills, and community cohesion across demographic groups.",
+   civic:"💡 Community bonds across age groups create resilience. Both sides have things to teach and gain — and loneliness is a public health crisis for both ends of the age spectrum."},
+
+  {q:"Restorative circles, used in some schools instead of suspension, bring the harmed and the harmer together in a facilitated conversation. This approach comes from…",
+   flavor:"This practice predates the modern justice system by thousands of years.",
+   a:["Indigenous community justice traditions now adopted in modern settings","A recent educational psychology study from the 2010s","Corporate conflict resolution training adapted for schools","An idea from social media that went viral in education circles"],c:0,
+   fb:"Restorative practices have roots in Indigenous cultures across the Americas, Africa, and Oceania — and are now backed by decades of educational research.",
+   civic:"💡 Some of the most effective modern solutions have ancient roots. Community-centered justice is one of them."},
+
+  {q:"The 'broken windows theory' in criminology suggests that visible signs of disorder (like broken windows or graffiti) lead to more serious crime. Its community implication is…",
+   flavor:"Whether or not you agree with the theory, its community dimension is worth understanding.",
+   a:["Communities that invest in visible upkeep and shared spaces tend to have stronger social cohesion and less crime","Broken windows are the main cause of crime in cities","Visible poverty is a natural sign of a poorly governed community","Crime prevention should focus entirely on policing, not environment"],c:0,
+   fb:"The theory (though debated) highlights that community investment in shared spaces signals ownership, care, and collective standards.",
+   civic:"💡 How a community looks and feels affects how people behave in it. Civic investment in public spaces is civic investment in behavior."},
+],
+
+digital:[
+  {q:"You get a DM saying 'Congrats! You've won a PS5, just click this link and enter your details.' This is almost certainly a…",
+   flavor:"Sony's legal team does not communicate via a Discord account called 'xX_PS5Giveaway_Xx.'",
+   a:["Phishing scam","Legitimate prize notification","Government security alert","Roblox admin message"],c:0,
+   fb:"Phishing is when scammers pose as legitimate sources to steal your personal information. Never click unsolicited links or enter details you didn't initiate.",
+   civic:"💡 Digital literacy protects you and others. If you can spot a scam, teach your family members — they're frequent targets."},
+
+  {q:"A deepfake video shows your favorite creator saying something genuinely awful. Before sharing it, you should…",
+   flavor:"Your first instinct was correct: don't immediately repost it. But why?",
+   a:["Verify it using reverse image search and check whether credible news sources have reported on it","Share it immediately — the more shocking it is, the more important it must be","Only share it if it already has 10,000 likes","Check if the audio quality seems off, then vibe-check it"],c:0,
+   fb:"Deepfakes are AI-generated videos that can make real people appear to say things they never said. Verification before sharing is a core digital citizenship act.",
+   civic:"💡 Misinformation spread by ordinary people causes real-world harm. Your share button carries genuine responsibility."},
+
+  {q:"Your digital footprint includes…",
+   flavor:"Including — and especially — the things you thought you deleted.",
+   a:["All of it: comments, likes, purchases, search history, location data","Only the content you post publicly","Only information you've deliberately shared","Nothing, if you use incognito mode (sorry)"],c:0,
+   fb:"Your digital footprint includes everything from public posts to private browsing activity. Incognito hides data from your device, not from websites, ISPs, or governments.",
+   civic:"💡 Companies, future employers, and government agencies can access parts of your digital footprint. Being intentional online is a long-term investment."},
+
+  {q:"Under laws like GDPR (EU), companies must have your permission to collect your data. When a cookie consent popup appears, what should a thoughtful digital citizen do?",
+   flavor:"Most people click 'Accept All' at the speed of light. Let's slow down for one second.",
+   a:["Read the options and select only what you're genuinely comfortable sharing","Always accept all — it makes the popup go away faster","Never accept any cookies — go full off-grid","Eat a physical cookie while contemplating the decision"],c:0,
+   fb:"Consent popups exist because you have legal rights over your data. Using them thoughtfully is literally exercising a legal right won through years of advocacy.",
+   civic:"💡 Data privacy is a right that campaigners fought for. Actually using the settings is the minimum form of exercising it."},
+
+  {q:"A TikTok video claims a local politician accepted bribes — but there's no source, no evidence, and the account was created yesterday. As a good digital citizen, you should…",
+   flavor:"Your spidey-sense for misinformation should be going off right now.",
+   a:["Not share it until it's verified by credible journalism","Share it immediately — people have a right to know","Share it but add 'allegedly' so you're legally protected","Like it, but not share it — you'll still get 40 more just like it in your feed"],c:0,
+   fb:"Anonymous, sourceless political claims are one of the most common misinformation tactics, especially around election time.",
+   civic:"💡 Elections and political trust can be seriously damaged by unchecked viral misinformation. Verify before you amplify."},
+
+  {q:"Cyberbullying differs from face-to-face bullying in that it…",
+   flavor:"It's not 'less real because it's online.' Research shows it's actually worse in several measurable ways.",
+   a:["Follows the victim home 24/7, reaches a potentially massive audience, and creates a permanent record","Is easier to recover from because it's 'just words on a screen'","Can always be resolved by permanently blocking the bully","Only happens to people who post too much or share too personally"],c:0,
+   fb:"Cyberbullying is pervasive (no safe space from it), potentially viral, and the record can persist for years. These factors combine to make it uniquely harmful.",
+   civic:"💡 Digital spaces have real emotional and psychological consequences. Being a bystander online has the same effect as being one in real life."},
+
+  {q:"Net neutrality ensures internet providers treat all traffic equally. Without it, your ISP could legally…",
+   flavor:"Like a toll road, but for access to information and entertainment.",
+   a:["Throttle or block services that compete with their own products, or that don't pay them extra","Make all internet equally slow in the name of fairness","Prevent any website from running advertisements","Give every user the same speed regardless of what plan they pay for"],c:0,
+   fb:"Without net neutrality, ISPs can create 'fast lanes' for companies that pay more, or slow/block competitors.",
+   civic:"💡 Net neutrality is a policy that directly affects which information highways you can access at full speed. It has been one of the most fought-over tech policy battles."},
+
+  {q:"Open-source software (like Linux, Firefox, or Wikipedia) is built by communities of volunteers who share their work freely. This is an example of…",
+   flavor:"The internet's greatest example of strangers cooperating for the common good, with no one requiring them to.",
+   a:["Digital commons — voluntary collective civic action for shared benefit","A bug in the capitalist system","Software piracy (it's not — just checking you know the difference)","Something too technical to have any real social relevance"],c:0,
+   fb:"Open source is arguably the most successful example of large-scale voluntary collective action in modern history.",
+   civic:"💡 Cooperation without compulsion is genuinely possible. Open source proves it at a global scale every single day."},
+
+  {q:"The digital divide refers to the gap between people with access to technology and those without. It most severely affects…",
+   flavor:"And no — the solution is not simply 'just get Wi-Fi.' That suggestion has a price tag.",
+   a:["Low-income communities, rural areas, and elderly populations","People who prefer analog methods by personal choice","Tech executives who own too many devices to manage","Anyone still using Internet Explorer"],c:0,
+   fb:"The digital divide maps closely onto existing inequalities of income, geography, age, and disability.",
+   civic:"💡 Internet access is increasingly required for education, healthcare access, and civic participation. The divide is an equity crisis."},
+
+  // SHOCK — internet
+  {q:"When was the World Wide Web first made publicly available?",
+   flavor:"Your grandparents were already in their 30s–40s when this happened. Everything you do online runs on something that young.",
+   a:["1991","1975","1983","2000"],c:0,
+   fb:"The World Wide Web was made publicly available in August 1991 by Tim Berners-Lee. He invented it — and deliberately made it royalty-free, giving it to the world at no charge.",
+   civic:"⚡ SHOCK FACTOR: Tim Berners-Lee turned down billions of dollars by not patenting the Web. He gave it to all of humanity for free. That single act of civic generosity arguably changed civilization more than any invention since the printing press.",shock:true},
+
+  {q:"Algorithmic bias occurs when AI systems produce results that are systematically unfair to certain groups. A real example is…",
+   flavor:"AI isn't neutral just because it's not human.",
+   a:["Facial recognition software that is less accurate for darker-skinned faces because training data was mostly white","An algorithm that favors shorter content because users scroll faster","Search engines that rank paid content higher than organic results","Social media recommendation systems that prioritize outrage-driven content"],c:0,
+   fb:"MIT researchers found that leading facial recognition systems had error rates up to 34% higher for darker-skinned women vs. lighter-skinned men.",
+   civic:"💡 Technology reflects the biases of its creators and training data. Digital citizenship means demanding fairness in the systems that make decisions about us."},
+
+  {q:"'Filter bubbles' describe the way social media algorithms…",
+   flavor:"You've lived inside one. We all have.",
+   a:["Show you more of what you already agree with, reducing your exposure to different viewpoints","Filter out inappropriate content to protect younger users","Remove misinformation before it spreads","Give verified accounts more reach than unverified ones"],c:0,
+   fb:"Filter bubbles, named by internet activist Eli Pariser, describe how personalization algorithms create ideological echo chambers by showing users only what keeps them engaged — which is usually content confirming their existing views.",
+   civic:"💡 Deliberately seeking out perspectives different from your usual feed is an act of democratic citizenship in the digital age."},
+
+  {q:"When an app is 'free to use,' what is usually the actual exchange happening?",
+   flavor:"If you're not paying for the product, you probably are the product.",
+   a:["Your data and attention are the product being sold to advertisers and third parties","The developers are just very generous people","The government subsidizes free apps","Advertisements cover costs but users retain full data ownership"],c:0,
+   fb:"Free platforms generate revenue by collecting user data and selling access to advertisers, researchers, and political actors.",
+   civic:"💡 Understanding the actual economic model of the platforms you use is a form of digital literacy that protects you and your community."},
+
+  {q:"Encryption protects your private messages and data from being read by others — including governments and corporations. Why is this a civic issue?",
+   flavor:"This debate is playing out in governments and courts right now.",
+   a:["Strong encryption protects political dissidents, journalists, abuse survivors, and ordinary citizens from surveillance","Encryption only matters to criminals who have something to hide","Strong encryption makes governments stronger","It's a technical issue with no meaningful social implications"],c:0,
+   fb:"End-to-end encryption protects some of the world's most vulnerable people — journalists, activists, domestic abuse survivors — from surveillance by powerful actors.",
+   civic:"💡 Governments have repeatedly sought 'backdoors' into encryption. The debate between security and privacy is one of the defining civic technology conversations of this decade."},
+
+  {q:"The term 'surveillance capitalism' (coined by scholar Shoshana Zuboff) describes a system where…",
+   flavor:"This is the business model of most of the internet you use daily.",
+   a:["Companies accumulate profit by collecting behavioral data and predicting and modifying human behavior for commercial gain","Governments use cameras to monitor citizens in public spaces","Capitalism is monitored by independent watchdogs to prevent monopolies","Companies are watched by regulators for privacy violations"],c:0,
+   fb:"Surveillance capitalism describes how platforms like Google and Facebook profit not just from ads, but from predicting and subtly influencing behavior at scale.",
+   civic:"💡 Understanding the economic incentives behind the platforms you use is the first step in being a digital citizen rather than just a digital consumer."},
+
+  {q:"Online misinformation spreads faster than accurate information. Studies on how to fight it show that the most effective approach is…",
+   flavor:"Spoiler: it's not 'just fact-check everything' — humans don't work that way.",
+   a:["Prebunking — inoculating people against misinformation techniques before they encounter them — is more effective than post-hoc fact-checking","Banning false accounts immediately","Requiring all users to verify their real identity","Having AI automatically remove all flagged content"],c:0,
+   fb:"'Prebunking' — teaching people how misinformation techniques work before they're exposed to specific false claims — has been shown in large studies to be more effective than fact-checking after the fact.",
+   civic:"💡 This is why media literacy education is a public health issue. Informed citizens are harder to manipulate."},
+],
+
+environment:[
+  {q:"A factory is legally allowed to dump chemical waste into a river because the law hasn't caught up with the damage it causes. This gap between what's legal and what's ethical is called…",
+   flavor:"Just because it's technically legal doesn't mean it's not an environmental villain origin story.",
+   a:["The compliance trap — legal compliance without ethical responsibility","A tax-efficient natural resource strategy","The industry standard operating procedure","Definitively someone else's problem"],c:0,
+   fb:"Laws often lag behind our understanding of harm. Companies (and people) can be fully legally compliant and still be ethically wrong.",
+   civic:"💡 Citizens pushing for better laws is how the legal gap eventually gets closed. Environmental progress almost always started with activists, not politicians."},
+
+  {q:"The concept of 'tragedy of the commons' says that if a shared resource is unregulated, individuals will overuse it until it's exhausted. Which modern example best fits?",
+   flavor:"This is basically every Minecraft public server's inevitable end game.",
+   a:["Overfishing international waters where no single country has jurisdiction","A private company drilling for oil on land it legally owns","One person using too much personal cloud storage","A Minecraft player hoarding diamonds in a private solo world"],c:0,
+   fb:"International waters are the classic modern tragedy of the commons — everyone fishes until there are no fish, because no single actor 'owns' the problem or the solution.",
+   civic:"💡 This is precisely why environmental governance and international agreements exist. Some problems require collective rules, not just individual goodwill."},
+
+  {q:"The 'carbon footprint' concept was popularized partly by a BP advertising campaign. The most accurate civic response to this knowledge is…",
+   flavor:"Knowing who invented a framing tells you a great deal about who benefits from it.",
+   a:["Both individual choices AND systemic policy change matter — don't let corporations use individual responsibility to avoid structural accountability","Individual responsibility is a myth invented by corporations — boycott everything","Companies always lie, so individual action is all we have","Only government can solve climate change; individual action is irrelevant"],c:0,
+   fb:"Individual actions matter, but they're insufficient without systemic change. BP's campaign was demonstrably designed to deflect attention from corporate responsibility onto consumers.",
+   civic:"💡 Critical thinking about who frames debates and why is a core citizenship skill. Corporations have interests, and those interests shape the conversations we have."},
+
+  {q:"Environmental justice is the principle that environmental harms should not disproportionately fall on marginalized communities. A documented real-world example is…",
+   flavor:"This one is going to make you appropriately angry.",
+   a:["Toxic waste sites and heavy-polluting factories being systematically located near low-income or minority neighborhoods","Wealthy neighborhoods receiving fewer public parks","A company planting trees to offset its carbon emissions","A government banning single-use plastic straws"],c:0,
+   fb:"Studies consistently show that polluting facilities are disproportionately sited near communities that lack political power to oppose them — a well-documented pattern in the US and globally.",
+   civic:"💡 Environmental issues intersect deeply with race and class. Climate activism that ignores environmental justice misses a central part of the problem."},
+
+  {q:"Greenwashing — when companies falsely present themselves as environmentally responsible — is most obvious in which example?",
+   flavor:"Some companies put a single leaf on their logo and consider their work done.",
+   a:["A company advertising '100% recyclable packaging' while its core product is a single-use disposable item","A company publishing a full environmental impact audit with independent third-party verification","A brand funding certified reforestation projects in partnership with recognized environmental NGOs","A product using genuinely recycled materials for 70% of its components"],c:0,
+   fb:"Greenwashing focuses attention on a minor positive to distract from a fundamentally unsustainable core product or business model.",
+   civic:"💡 Marketing language is not the same as accountability. Learn to read the label critically — and then look beyond it."},
+
+  {q:"Fast fashion brands now release up to 52 micro-seasons per year, encouraging constant purchasing. The citizenship problem with this model is…",
+   flavor:"You probably have one of these apps on your phone right now. No judgment. Well — a small amount of judgment.",
+   a:["It exploits underpaid workers in lower-income countries, depletes natural resources, and generates massive textile waste","It's just capitalism operating efficiently","It gives people genuine freedom of self-expression","It keeps people culturally updated, which is a form of global awareness"],c:0,
+   fb:"The fashion industry is one of the world's largest polluters. It also relies heavily on underpaid and exploited labor — often young women in low-income countries.",
+   civic:"💡 Your purchasing choices have supply chains. What you buy, how often, and from whom is a civic act — not just a personal one."},
+
+  {q:"Indigenous land rights and environmental protection are often linked because…",
+   flavor:"This connection will reframe how you think about what conservation actually means.",
+   a:["Indigenous communities have been stewards of biodiverse ecosystems for millennia; protecting their land rights protects those ecosystems","It is purely coincidental","Indigenous peoples own more total land than any other group globally","Environmental laws were designed with Indigenous communities as the primary beneficiaries"],c:0,
+   fb:"Research consistently shows that Indigenous-managed lands have significantly greater biodiversity and lower deforestation rates than comparable non-Indigenous lands.",
+   civic:"💡 Environmental justice and Indigenous rights are inseparable. Genuine conservation requires engaging with Indigenous sovereignty, not talking over it."},
+
+  {q:"A local government proposes building a highway through a protected park. What democratic tools can citizens use to formally and effectively oppose it?",
+   flavor:"Your options extend significantly beyond 'sad Instagram post with a green heart.'",
+   a:["Public consultations, petitions, local council meetings, environmental impact assessments, and legal injunctions","An online petition that gathers a million signatures but has no official legal status","Physically blocking construction equipment (effective but legally risky)","Hoping the mayor has an unexpected change of heart after reading your email"],c:0,
+   fb:"Environmental democracy means citizens have legally powerful tools to participate in decisions affecting their environment. Using them requires effort — but they work.",
+   civic:"💡 Environmental protection happens at the local level too. The same tools that work in parliament work in city hall."},
+
+  {q:"Climate anxiety is a real psychological condition affecting growing numbers of young people. Research shows the most effective response to it is…",
+   flavor:"Doomscrolling about glacier loss for six hours is not recommended as a coping strategy.",
+   a:["Taking meaningful collective action — even small-scale advocacy, community organizing, or local environmental projects","Avoiding all climate news completely","Deleting every news and social media app from your phone","Accepting that nothing can be done and focusing on other things"],c:0,
+   fb:"Research consistently shows that taking meaningful action — even at a small scale — significantly reduces climate anxiety by restoring a sense of agency and purpose.",
+   civic:"💡 Your generation will shape climate policy. Action is simultaneously the civic duty AND the mental health strategy."},
+
+  {q:"The term 'ecological footprint' measures what?",
+   flavor:"It's a more complete picture than just carbon.",
+   a:["How much of Earth's biological capacity a person or population consumes compared to how much the planet can regenerate","How many animals are harmed by a product's production process","The total carbon emissions from a single country per year","How efficiently a company uses water in its production process"],c:0,
+   fb:"Ecological footprint measures total resource consumption vs. Earth's regenerative capacity — including land, water, energy, and waste absorption.",
+   civic:"💡 If everyone on Earth lived as people in high-income countries do, we'd need 3–5 Earths. That's not a personal failing — it's a systems problem requiring systemic solutions."},
+
+  // SHOCK — ozone layer
+  {q:"The hole in the ozone layer, caused by human-made chemicals, was discovered in the early 1980s. An international treaty to fix it was signed in what year?",
+   flavor:"This is one of the few unambiguous environmental success stories. And the speed of it should genuinely surprise you.",
+   a:["1987","1972","1995","2002"],c:0,
+   fb:"The Montreal Protocol was signed just 2 years after scientists confirmed the crisis. It is now considered the most successful international environmental treaty in history.",
+   civic:"⚡ SHOCK FACTOR: The ozone layer is on track to fully recover by 2066 — because countries actually cooperated. The template for solving global environmental crises through international agreement exists. The only missing ingredient now is political will.",shock:true},
+
+  {q:"A 'circular economy' differs from a 'linear economy' (make → use → throw away) in that it aims to…",
+   flavor:"Imagine if Minecraft's resource system applied to real life.",
+   a:["Keep materials in use for as long as possible through reuse, repair, and recycling, eliminating waste","Make production circular by having factories located near consumers","Ensure all profits circulate within the national economy","Create jobs in recycling rather than manufacturing"],c:0,
+   fb:"The circular economy is a systems-level design philosophy where waste is designed out entirely and all materials are kept cycling through use.",
+   civic:"💡 Linear 'take-make-waste' economies depend on infinite resources on a finite planet. The circular model is increasingly seen as a policy and business framework, not just an environmental ideal."},
+
+  {q:"The UN's Sustainable Development Goals (SDGs) were adopted in 2015 as a global blueprint for a better world by 2030. How many goals are there?",
+   flavor:"They cover everything from poverty to clean water to climate to gender equality. It's a whole agenda.",
+   a:["17","7","10","25"],c:0,
+   fb:"The 17 SDGs cover the full spectrum of human and planetary wellbeing — from ending hunger and poverty to protecting life below water and on land.",
+   civic:"💡 The SDGs are a concrete, measurable global framework. Whether your country is on track for each goal is public information — and worth knowing."},
+
+  {q:"'Just transition' in climate policy refers to…",
+   flavor:"This concept is about making sure the solution doesn't create a new injustice.",
+   a:["Ensuring that workers and communities dependent on fossil fuel industries are supported and retrained as we shift to clean energy","Transitioning to renewable energy as quickly as possible regardless of social consequences","A legal framework for prosecuting climate change deniers","The idea that justice can only be achieved once climate change is solved"],c:0,
+   fb:"A just transition acknowledges that rapidly decarbonizing the economy risks leaving coal miners, oil workers, and their communities behind — and insists that the costs of that transition must be shared fairly.",
+   civic:"💡 Environmental and economic justice must be built together, not traded against each other. Workers in polluting industries didn't create climate change — they were employed in it."},
+
+  {q:"Water scarcity already affects over 2 billion people worldwide. The largest use of global freshwater is…",
+   flavor:"If you said 'people drinking it,' you're off by a large margin.",
+   a:["Agriculture — approximately 70% of global freshwater is used for farming and irrigation","Industrial production and manufacturing","Domestic household use (drinking, bathing, sanitation)","Hydroelectric power generation"],c:0,
+   fb:"Agriculture accounts for roughly 70% of global freshwater withdrawals. Dietary choices and agricultural policy are therefore major levers on water security.",
+   civic:"💡 Water scarcity is one of the most severe and under-discussed coming resource crises. It is already driving conflict, displacement, and food insecurity in multiple regions."},
+],
+
+justice:[
+  {q:"The Central Park Five — five teenagers who were wrongfully convicted through coerced confessions and later exonerated by DNA evidence — illustrated which miscarriage of justice?",
+   flavor:"Sometimes the justice system needs a clear mirror held up to it. This is one of those times.",
+   a:["The ease with which the presumption of innocence can be overridden by panic and racial bias","The power of DNA evidence to improve the justice system","The problem of over-reliance on confessions as evidence","The dangers of media coverage during criminal trials"],c:0,
+   fb:"The Central Park Five were imprisoned for years based on coerced confessions and racial assumptions. The actual perpetrator confessed and was matched by DNA in 2002.",
+   civic:"💡 The presumption of innocence is a principle that must be actively protected — it doesn't operate automatically."},
+
+  {q:"Systemic racism means racial inequality is embedded in institutions and systems, not only caused by individual bad actors. Which is a documented example?",
+   flavor:"This is not about blaming individuals — it's about how systems produce unequal outcomes.",
+   a:["Studies showing identical CVs get fewer callbacks when the applicant name 'sounds' Black vs. white","A racist comment made by an individual","A company that has no Black employees","Racial slurs being used in online games"],c:0,
+   fb:"Audit studies using identical CVs have found consistent racial bias in hiring callbacks — demonstrating that systemic discrimination produces measurable outcomes independent of any individual's intent.",
+   civic:"💡 Fixing systemic problems requires changing systems, not just prosecuting individuals. Policy, data, and institutional reform all matter."},
+
+  {q:"The gender pay gap is real. A common rebuttal — 'women just choose lower-paying careers' — is challenged by research showing…",
+   flavor:"This is the part where 'it's actually more complicated than that' is genuinely true.",
+   a:["Fields demonstrably become lower-paid when women enter them in large numbers — revealing that the work itself is undervalued when it's 'women's work'","Women are on average less qualified for high-paying roles","The gap fully disappears when you control for all variables","Men simply work more hours on average"],c:0,
+   fb:"Research shows that when women enter a profession in large numbers, average wages in that profession decline. When men move into female-dominated professions, pay rises. This pattern reveals structural undervaluation, not just occupational choice.",
+   civic:"💡 Data can reveal structural unfairness even when no one consciously intends to discriminate. Pay equity requires looking at outcomes, not just intentions."},
+
+  {q:"Restorative justice focuses on repairing harm to victims and communities rather than purely punishing offenders. Its key advantage over purely punitive approaches is…",
+   flavor:"It's a harder conversation than a two-week suspension — and that's precisely the point.",
+   a:["It addresses root causes, reduces reoffending rates, and gives victims a meaningful voice in the process","It is significantly cheaper to administer than punitive systems","It lets offenders off completely without any accountability","It is a complete replacement for the criminal justice system"],c:0,
+   fb:"Studies consistently show restorative justice programs reduce reoffending and improve victim satisfaction compared to punitive-only approaches.",
+   civic:"💡 Justice can mean restoration, not only punishment. These two goals are not mutually exclusive — and when combined well, both outcomes improve."},
+
+  {q:"Stop-and-frisk policing policies (allowing police to detain and search people without strong evidence of specific wrongdoing) were found to disproportionately target…",
+   flavor:"The data here is stark and important. It was collected by the police themselves.",
+   a:["Black and Latino men, the vast majority of whom were found to have done absolutely nothing wrong","People with prior criminal records, based on record-checking","All communities in roughly equal proportions","Tourists in high-traffic commercial areas"],c:0,
+   fb:"NYC's stop-and-frisk program resulted in over 80% of stops targeting Black and Latino men, with the overwhelming majority found to be completely innocent.",
+   civic:"💡 Policing practices with racially disparate outcomes are a justice issue — even when individual officers have no explicitly racist intent. Disparate impact matters."},
+
+  {q:"Intersectionality (coined by legal scholar Kimberlé Crenshaw) describes the fact that…",
+   flavor:"Compound disadvantage — a concept that genuinely explains why one-size solutions often fail everyone.",
+   a:["People can face multiple overlapping forms of discrimination simultaneously in ways that can't be fully separated or understood individually","Some people are very bad at multitasking","Two different people can experience discrimination at the same time","A person from multiple ethnic backgrounds has a more complex identity"],c:0,
+   fb:"A Black woman's experience of discrimination is not simply the sum of being Black + being a woman — it's a distinct experience that neither 'race' nor 'gender' categories fully capture.",
+   civic:"💡 Justice policies that don't account for intersectionality will consistently leave some of the most vulnerable people out."},
+
+  {q:"LGBTQ+ rights being called 'special rights' by critics is challenged by which core legal principle?",
+   flavor:"The language around this debate matters enormously.",
+   a:["LGBTQ+ rights are an application of the same equal protection under law that all citizens are entitled to — not additional rights","All rights claims are technically 'special' because they protect specific groups","Critics are simply not aware of what the law actually says","The term is legally meaningful in a way that determines court outcomes"],c:0,
+   fb:"Anti-discrimination protections for LGBTQ+ individuals apply the same existing legal principles of equal protection — they don't create new privileges, they extend existing rights.",
+   civic:"💡 Human rights are indivisible. When any group can be legally denied protections, the architecture of rights available to everyone is weakened."},
+
+  // SHOCK — slavery
+  {q:"When was slavery officially abolished in the United States?",
+   flavor:"The US Declaration of Independence proclaimed 'all men are created equal' in 1776. Do the math on that gap.",
+   a:["1865","1776","1912","1945"],c:0,
+   fb:"Slavery was abolished by the 13th Amendment in December 1865 — 89 years after the Declaration of Independence. And the last enslaved people in Texas didn't learn of their freedom until June 19, 1865 — the origin of Juneteenth.",
+   civic:"⚡ SHOCK FACTOR: The delay in Texas was intentional — enslavers withheld the information for two and a half years after emancipation. That is why Juneteenth is still celebrated today. History doesn't stay in the past when its effects are still measurable.",shock:true},
+
+  // SHOCK — apartheid
+  {q:"Apartheid — South Africa's institutionalized racial segregation system — officially ended in what year?",
+   flavor:"Nelson Mandela was released from prison in 1990 after 27 years. The first free elections came after that.",
+   a:["1994","1970","1980","1948"],c:0,
+   fb:"Apartheid officially ended in 1994 when Nelson Mandela was elected in South Africa's first fully democratic elections.",
+   civic:"⚡ SHOCK FACTOR: Apartheid ended the same year Forrest Gump was in cinemas and Amazon was founded. Many people alive today were adults under apartheid. This is not ancient history — it is recent enough to have direct intergenerational economic consequences today.",shock:true},
+
+  // SHOCK — residential schools
+  {q:"Canada's Indian Residential School system — which forcibly removed Indigenous children from their families to 'assimilate' them — operated until what year?",
+   flavor:"If you're picturing this as a 19th-century practice, you are about to be unsettled.",
+   a:["1996","1920","1950","1970"],c:0,
+   fb:"The last federally-funded residential school in Canada closed in 1996. Many survivors are in their 30s and 40s today.",
+   civic:"⚡ SHOCK FACTOR: In 2021, unmarked graves of over 1,000 children were found at former school sites across Canada. This is not distant history — it is intergenerational trauma that is actively shaping communities and national policy right now.",shock:true},
+
+  // SHOCK — interracial marriage
+  {q:"Interracial marriage was illegal in parts of the United States until what year?",
+   flavor:"This might affect how you think about the phrase 'post-racial America.'",
+   a:["1967","1920","1945","1980"],c:0,
+   fb:"The Supreme Court's Loving v. Virginia ruling in 1967 struck down anti-miscegenation laws in 16 states. Richard and Mildred Loving were arrested in their own bedroom in 1958.",
+   civic:"⚡ SHOCK FACTOR: Their granddaughter is alive today. The gap between legal equality and genuine social equality spans generations. Rights have to be won in law, then defended, then made real in practice.",shock:true},
+
+  // SHOCK — Rwanda
+  {q:"The Rwandan Genocide, in which approximately 800,000 people were killed in 100 days, occurred in what year?",
+   flavor:"This happened in your parents' lifetime, while the world watched the news about other things.",
+   a:["1994","1972","1984","2001"],c:0,
+   fb:"The Rwandan Genocide took place between April and July 1994. An estimated 800,000 people — mostly Tutsi — were killed while international forces stood by.",
+   civic:"⚡ SHOCK FACTOR: UN peacekeepers were present but ordered not to intervene. The genocide was later declared preventable. 'Never again' requires institutions, political will, and citizens who demand action — not just the phrase itself.",shock:true},
+
+  // SHOCK — homosexuality criminalized
+  {q:"In how many countries is homosexuality still criminalized today (as of 2024)?",
+   flavor:"This is the current, present-day figure — not a historical one.",
+   a:["Approximately 65","Approximately 10","Approximately 30","Approximately 5"],c:0,
+   fb:"As of 2024, approximately 65 countries still criminalize same-sex relationships. In several, the penalty includes imprisonment or death.",
+   civic:"⚡ SHOCK FACTOR: In more than one-third of all UN member states, who you love can be a criminal offense. LGBTQ+ rights are far from a settled global matter. The conversation is active, urgent, and politically contested in most regions of the world.",shock:true},
+
+  // From racial category: racial profiling
+  {q:"Studies show racial profiling is not only unjust — it's also ineffective policing. The main evidence-based reason is…",
+   flavor:"Sometimes the data makes the moral case even more clearly than the moral argument alone.",
+   a:["It produces very low 'hit rates' — finding actual wrongdoing in a tiny fraction of stops — while generating enormous harm to innocent people and destroying community trust","It is effective when combined with proper de-escalation training","It is justified when crime rates differ measurably between demographic groups","It is only used in countries without strong civil rights legal frameworks"],c:0,
+   fb:"Data from cities that tracked stop-and-search outcomes shows that racial profiling results in finding contraband or wrongdoing in a very small percentage of stops — far lower than non-profile-based policing methods.",
+   civic:"💡 Profiling is simultaneously bad ethics AND bad strategy. Both arguments matter, and together they're overwhelming."},
+
+  // From racial category: school discipline
+  {q:"A Black student receives a longer suspension than a white student for the same behavior in the same school. Research on this pattern shows…",
+   flavor:"This isn't an isolated anecdote — it's one of the most consistently documented patterns in educational research.",
+   a:["It reflects documented racial bias in school discipline — Black students are suspended at rates 3x higher than white students for the same infractions","It reflects individual teachers making judgment calls about severity","It reflects differences in behavior patterns between demographic groups","It is too rare to constitute a systemic pattern"],c:0,
+   fb:"The US Department of Education has extensively documented that Black students are suspended and expelled at three times the rate of white students for identical behavior.",
+   civic:"💡 Disparities in outcomes — even in systems meant to be neutral and rule-based — signal structural bias. Documenting and challenging them is civic work."},
+
+  // From racial category: confirmation bias
+  {q:"Racial stereotypes persist even among genuinely well-meaning people largely because of…",
+   flavor:"This is uncomfortable to sit with — but awareness of the mechanism is how you begin to counter it.",
+   a:["Confirmation bias — our brains actively seek out examples confirming existing beliefs while filtering out the overwhelming majority that contradict them","Stereotypes generally reflecting statistically accurate group traits","The fact that exposure to diversity alone is sufficient to eliminate bias over time","Stereotypes being held only by people who were explicitly raised in prejudiced households"],c:0,
+   fb:"Confirmation bias is a universal cognitive feature, not a sign of personal moral failure. It keeps stereotypes alive in people who would consciously reject them.",
+   civic:"💡 Fighting stereotypes requires active, deliberate effort — not just passive good intentions. Your brain needs to be consciously retrained, and that takes ongoing work."},
+
+  {q:"The concept of 'implicit bias' — documented extensively in social psychology research — means…",
+   flavor:"The IAT (Implicit Association Test) was taken by over 17 million people online. The results were not comfortable.",
+   a:["Unconscious attitudes and stereotypes that affect our decisions and actions without our awareness or intent","Bias that someone is aware of but chooses not to act on","Conscious prejudice that someone hides in professional settings","The tendency to assume other people are more biased than we are"],c:0,
+   fb:"Implicit bias research shows that people can hold unconscious associations — for example, linking certain groups with competence or danger — that affect real decisions in hiring, medicine, and law enforcement.",
+   civic:"💡 The uncomfortable implication is that good intentions aren't sufficient protection against causing harm. Structural safeguards matter as much as individual moral character."},
+
+  {q:"Colorism — discrimination based on skin tone, often within the same racial or ethnic group — has historical roots in…",
+   flavor:"The roots go deeper than social media beauty standards and influencer culture.",
+   a:["Colonial hierarchies that deliberately privileged lighter-skinned people as intermediary classes, creating intra-community divisions that persist today","A natural human aesthetic preference for lighter tones that exists in all cultures","Beauty trends popularized in the early 20th century media industry","Cultural values that developed independently across different societies"],c:0,
+   fb:"Colorism has documented roots in colonial power structures — including the US plantation system and British colonial administration — which used skin tone to create hierarchies within oppressed groups.",
+   civic:"💡 Colorism is racism's close cousin. Understanding its historical origins makes it easier to identify and address it, rather than just reproducing it unknowingly."},
+],
+};
+
+// ─── EXTRA QUESTIONS injected for replayability ───
+// These are appended to each category's array at runtime below.
+const QB_EXTRA={
+
+democracy:[
+  {q:"Which ancient city is most often credited as the birthplace of democracy, around 500 BCE?",
+   flavor:"Yes, it was a limited version — only free adult men could vote. But the seed was planted.",
+   a:["Athens, Greece","Rome, Italy","Alexandria, Egypt","Babylon, Mesopotamia"],c:0,
+   fb:"Athenian democracy under Cleisthenes allowed citizens (free adult males) to vote directly on laws and policy — a radical idea at the time.",
+   civic:"💡 Democracy's birthplace excluded women, enslaved people, and foreigners. Every expansion of 'who counts as a citizen' since then has been a fight."},
+
+  {q:"A 'hung parliament' happens when no single party wins a majority of seats. What usually follows?",
+   flavor:"Politicians having awkward conversations they'd rather avoid. Also: coalition negotiations.",
+   a:["Parties must negotiate a coalition or minority government to form a working majority","The election is automatically held again immediately","The largest party always takes power regardless","The head of state picks the government directly"],c:0,
+   fb:"Hung parliaments require parties to negotiate power-sharing agreements. They're common in proportional systems and test parties' ability to compromise.",
+   civic:"💡 Coalition governments require politicians to cooperate across differences — which is exactly what democracy asks of citizens too."},
+
+  {q:"The term 'lobbying' in politics refers to…",
+   flavor:"It literally started in the lobby of a hotel where politicians gathered. Names are wild.",
+   a:["Individuals or organizations attempting to influence politicians' decisions on specific issues","Journalists reporting from parliament buildings","Citizens attending public debates in person","Political parties campaigning in rural areas"],c:0,
+   fb:"Lobbying is legal in most democracies but controversial — corporations and well-funded groups can have disproportionate access to lawmakers.",
+   civic:"💡 When corporations lobby and ordinary citizens don't, whose interests do you think get heard most? Civic engagement is how regular people push back."},
+
+  {q:"A 'snap election' is when…",
+   flavor:"Politicians announcing elections earlier than expected, usually because they think they'll win. Bold move.",
+   a:["A leader calls an election earlier than the scheduled date, usually to gain political advantage","Voting happens faster through digital technology","An election result is so close it triggers an automatic recount","Young voters participate in unusually high numbers"],c:0,
+   fb:"Snap elections are called by governments hoping to capitalize on favorable polling. They can backfire spectacularly — see: UK 2017.",
+   civic:"💡 The ability to call snap elections gives incumbents an advantage. Electoral rules that limit this protect fair competition between parties."},
+
+  {q:"Populism is a political style that claims to represent 'the people' against a corrupt 'elite.' Its danger to democracy is…",
+   flavor:"It sounds like democracy. It often dismantles it from the inside.",
+   a:["It can be used to delegitimize courts, press, and opposition as 'enemies of the people,' eroding checks and balances","It always leads directly to violence","It only appears in economically struggling countries","It is indistinguishable from genuine democratic movements"],c:0,
+   fb:"Populist leaders across the political spectrum have used anti-elite rhetoric to justify attacking independent courts, media, and electoral institutions.",
+   civic:"💡 The test of a democratic leader isn't whether they claim to represent the people — it's whether they respect the institutions that protect everyone, including their opponents."},
+
+  {q:"Ranked-choice voting (used in Ireland, Australia, and some US states) means voters…",
+   flavor:"Instead of one name, you rank your preferences. 1st, 2nd, 3rd. Like a playlist, but for power.",
+   a:["Rank candidates in order of preference so that no vote is 'wasted' and the winner has broader support","Vote multiple times for the same candidate to show strong preference","Choose from a ranked list of pre-approved candidates","Rank issues rather than candidates"],c:0,
+   fb:"Ranked-choice voting reduces the 'spoiler effect' (where third-party candidates split votes) and tends to produce winners with broader overall support.",
+   civic:"💡 How you vote shapes outcomes — but the system you vote in shapes those choices even more. Electoral design is a civic issue."},
+
+  {q:"What does it mean when a court rules a law 'unconstitutional'?",
+   flavor:"The law thought it was fine. The constitution disagreed. The constitution wins.",
+   a:["The law contradicts the founding principles or rights enshrined in the constitution and cannot stand","The law is simply unpopular and should be repealed","A judge personally disagrees with the law","Parliament made a procedural error when passing the law"],c:0,
+   fb:"Judicial review — the power of courts to strike down laws that violate the constitution — is one of democracy's key checks on legislative and executive power.",
+   civic:"💡 An independent judiciary that can overrule elected majorities is not anti-democratic — it's what protects minority rights from 'tyranny of the majority.'"},
+
+  {q:"'Astroturfing' in politics is when…",
+   flavor:"It looks like a grassroots movement. It has the texture of artificial turf. Hence the name.",
+   a:["Powerful interests fund fake grassroots campaigns to make manufactured opinion look like popular demand","Politicians campaign in rural constituencies","Anonymous donors fund political parties","Social media algorithms amplify fringe political views"],c:0,
+   fb:"Astroturfing creates the illusion of public support where none organically exists — a manipulation tactic used by corporations, governments, and political actors alike.",
+   civic:"💡 Before sharing a campaign or petition, ask: who's funding this? Organic civic movements and manufactured ones can look identical on a screen."},
+
+  {q:"Term limits restrict how long a politician can hold the same office. The main argument FOR them is…",
+   flavor:"Some leaders are great. No leader should be permanent.",
+   a:["They prevent entrenchment of power, encourage fresh leadership, and reduce corruption over time","They ensure more experienced politicians remain in power longer","They reduce election costs by limiting how often elections occur","They are required by international democratic standards"],c:0,
+   fb:"Countries without term limits — or where leaders change the constitution to remove them — frequently see democratic backsliding.",
+   civic:"💡 The peaceful transfer of power is one of democracy's most important features. Leaders who resist it are telling you exactly who they are."},
+
+  {q:"A 'civil servant' differs from a 'politician' in that…",
+   flavor:"One of these changes every time there's an election. The other keeps the country actually running.",
+   a:["Civil servants are permanent, non-partisan government employees; politicians are elected and change with governments","Civil servants have more power than politicians in most democracies","Politicians are paid by the state; civil servants are not","Civil servants write laws; politicians implement them"],c:0,
+   fb:"Civil services provide continuity of government across changes in political leadership — they're meant to serve any government impartially.",
+   civic:"💡 When politicians try to politicize the civil service or fill it with loyalists, it undermines the neutral expertise that keeps government functional."},
+],
+
+rights:[
+  {q:"The principle of 'non-refoulement' in international law means…",
+   flavor:"This is the legal backbone of refugee protection. The name sounds like a cooking term. It isn't.",
+   a:["A country cannot return a person to a place where they face a serious risk of persecution or death","Refugees must be resettled within one year of arrival","Countries must accept an equal share of refugees","Asylum seekers have the right to choose their destination country"],c:0,
+   fb:"Non-refoulement is enshrined in the 1951 Refugee Convention and is considered a cornerstone of international human rights law.",
+   civic:"💡 This principle exists because countries have historically deported people back to their deaths. The law was written in response to those tragedies."},
+
+  {q:"Which right is described as 'derogable' — meaning it CAN be legally suspended by a government in a genuine national emergency?",
+   flavor:"Not all rights are equal in a crisis. Knowing which ones can be paused — and which can't — matters.",
+   a:["Freedom of movement during a pandemic or wartime","The prohibition on torture","The right not to be enslaved","The right to life"],c:0,
+   fb:"Some rights (like freedom of movement) can be temporarily restricted during declared emergencies. Others — like freedom from torture — are absolute and can never be suspended under any circumstances.",
+   civic:"💡 Governments sometimes declare 'emergencies' to justify suspending rights permanently. The distinction between derogable and non-derogable rights is a crucial legal firewall."},
+
+  {q:"The 'right to be presumed innocent' means, in practice, that in a fair trial…",
+   flavor:"The burden of proof matters enormously. Who has to prove what, to whom?",
+   a:["The prosecution must prove guilt — the defendant does not have to prove their innocence","Both sides must present equal evidence","The accused must prove they did not commit the act","The judge decides guilt before the trial begins and the trial confirms it"],c:0,
+   fb:"The presumption of innocence places the burden of proof entirely on the state. You don't have to prove you didn't do something — the government must prove you did.",
+   civic:"💡 Reversing this burden — requiring people to prove their innocence — is one of the clearest signs of an unjust legal system."},
+
+  {q:"'Positive discrimination' (or affirmative action) means actively favouring members of disadvantaged groups in hiring or admissions. The strongest argument FOR it is…",
+   flavor:"One of the most fiercely debated policy tools in equality law. Here's the strongest case for it.",
+   a:["Historical disadvantage created unequal starting points; targeted policies are needed to correct measurable structural inequality","All discrimination is wrong regardless of its intent or target","It is required by the Universal Declaration of Human Rights","It automatically results in better outcomes for everyone"],c:0,
+   fb:"Proponents argue affirmative action corrects for documented systemic bias in hiring, education, and lending that still produces measurable unequal outcomes.",
+   civic:"💡 Equal treatment does not always produce equal outcomes when starting conditions are unequal. Whether correcting this requires preferential treatment is one of the genuinely hard debates in justice."},
+
+  {q:"Which international body monitors countries' compliance with the UN Convention Against Torture?",
+   flavor:"Treaties without monitoring bodies are just wishes written on paper.",
+   a:["The UN Committee Against Torture (CAT), which reviews state reports and investigates allegations","The International Criminal Court","The UN Security Council","The World Health Organization"],c:0,
+   fb:"The Committee Against Torture reviews regular reports from signatory states and can investigate credible allegations of systematic torture.",
+   civic:"💡 International human rights treaties are only as strong as their enforcement mechanisms — and those depend on political will and public pressure."},
+
+  {q:"'Extraterritorial jurisdiction' means a country can prosecute someone for…",
+   flavor:"A crime committed somewhere else entirely. Jurisdiction gets complicated fast.",
+   a:["Crimes committed abroad, such as a citizen committing human rights abuses in another country","Crimes committed against their embassies abroad","Crimes involving their currency in foreign markets","Espionage on foreign soil"],c:0,
+   fb:"Some countries claim jurisdiction over their own citizens for serious crimes (like torture or war crimes) committed abroad — allowing prosecution even when the crime didn't happen on their soil.",
+   civic:"💡 This is how some war criminals have been prosecuted decades after their crimes, in countries they never lived in. Accountability can follow people across borders."},
+
+  {q:"Freedom of conscience means you have the right to…",
+   flavor:"It's related to but distinct from freedom of religion. The difference matters.",
+   a:["Hold any moral, ethical, or philosophical beliefs without state interference, even if not tied to a religion","Practice any religion publicly without restriction","Refuse any law you personally disagree with","Change your religion without social consequences"],c:0,
+   fb:"Freedom of conscience protects not just religious belief but secular ethical positions — pacifism, veganism, political philosophy — from state compulsion.",
+   civic:"💡 A state that requires citizens to publicly affirm beliefs they don't hold is violating freedom of conscience. This is why compelled speech is a rights issue."},
+
+  {q:"Children in the justice system are generally treated differently from adults because…",
+   flavor:"Juvenile justice is based on a different set of assumptions about culpability and potential.",
+   a:["International law recognizes that children's brains are still developing and they have greater capacity for rehabilitation","Children are considered less dangerous than adults","It is cheaper to process children through separate courts","Parents are legally responsible so children cannot be fully punished"],c:0,
+   fb:"The UN Convention on the Rights of the Child and neuroscience both support the principle that children's decision-making capacity differs from adults, making rehabilitation more appropriate than purely punitive responses.",
+   civic:"💡 How a society treats its youngest offenders says a great deal about whether it believes in change and second chances — or only in punishment."},
+
+  {q:"A state that persecutes people based on their political opinion is violating which right under the UDHR?",
+   flavor:"Governments arresting people for what they think — not just what they do — is more common than you might assume.",
+   a:["Article 19 — Freedom of Opinion and Expression","Article 12 — Right to Privacy","Article 9 — Freedom from Arbitrary Arrest","Article 21 — Right to Political Participation"],c:0,
+   fb:"Article 19 of the UDHR protects the right to hold opinions without interference and to seek, receive, and impart information freely.",
+   civic:"💡 The first thing authoritarian governments typically attack is the right to hold and express dissenting opinions. It's the right that makes all other rights possible to defend."},
+
+  {q:"Legal aid — government funding for people who can't afford a lawyer — matters for rights because…",
+   flavor:"Justice being theoretically available to everyone means very little if only rich people can access it.",
+   a:["Without it, the right to a fair trial becomes meaningless for people without money — turning justice into a privilege","It reduces the cost of the justice system overall","It speeds up court proceedings significantly","It is required by the Geneva Conventions"],c:0,
+   fb:"The right to a fair trial includes the right to legal representation. Without publicly funded legal aid, wealth becomes the primary determinant of justice outcomes.",
+   civic:"💡 'Equal justice under law' is carved above the US Supreme Court. The gap between that principle and the reality of legal aid funding is one of the widest in democratic systems."},
+],
+
+community:[
+  {q:"A 'third place' in sociology refers to…",
+   flavor:"First place = home. Second place = work/school. What's the third?",
+   a:["Social spaces outside home and work — cafes, libraries, parks — where community bonds informally form","A bronze medal position in community competitions","Online spaces that supplement physical community","Religious institutions specifically"],c:0,
+   fb:"Sociologist Ray Oldenburg argued that third places are essential to civic life — they're where people across social boundaries meet as equals and community identity forms.",
+   civic:"💡 The loss of third places (libraries closing, parks underfunded, community centres shutting) has measurable effects on social cohesion and mental health."},
+
+  {q:"A citizens' assembly is a randomly selected group of ordinary people brought together to deliberate on a complex issue. Countries that have used them include…",
+   flavor:"Ireland used one to resolve a debate so divisive no politician wanted to touch it.",
+   a:["Ireland (on abortion and same-sex marriage), Canada, and France — with broadly positive results","Only authoritarian states as a substitute for real elections","The United Nations as its primary decision-making body","Ancient Rome, but not any modern democracy"],c:0,
+   fb:"Ireland's citizens' assemblies on abortion rights and same-sex marriage produced recommendations that were subsequently approved by referendum — showing ordinary people can deliberate wisely on divisive issues.",
+   civic:"💡 When politicians are deadlocked by partisanship, randomly selected citizens often reach thoughtful consensus. Democracy has more tools than just elections."},
+
+  {q:"The 'social contract' (theorized by Rousseau, Locke, and Hobbes) is the idea that…",
+   flavor:"None of them actually agreed with each other on the details. Which is very on-brand for political philosophy.",
+   a:["Citizens give up some freedoms to a governing authority in exchange for protection and social order","Governments write contracts with citizens specifying their rights","Society functions because of unwritten rules of politeness","Democratic elections are a form of contract renewal"],c:0,
+   fb:"The social contract theory underpins modern democratic legitimacy — governments derive authority from the consent of the governed, not from divine right or force.",
+   civic:"💡 If citizens don't feel the government holds up its end of the bargain, the contract frays. Civic engagement is how you renegotiate the terms."},
+
+  {q:"Why is 'tolerance' considered a weaker civic value than 'acceptance' by many social theorists?",
+   flavor:"'I tolerate your existence' hits differently than 'you belong here.'",
+   a:["Tolerance merely means enduring difference without complaint; acceptance means genuinely recognizing others' equal value and right to belong","Acceptance is illegal in some jurisdictions","Tolerance requires legal protection; acceptance does not","There is no meaningful difference — the terms are interchangeable"],c:0,
+   fb:"Tolerance sets a low bar — you can tolerate something while still believing it is wrong or inferior. Acceptance implies equal dignity and belonging.",
+   civic:"💡 A society that tolerates its minorities treats them as a problem being managed. A society that accepts them treats them as full members. The difference matters enormously to how people experience community."},
+
+  {q:"What does 'mutual aid' mean as a community practice?",
+   flavor:"It's older than the welfare state — and it's making a comeback.",
+   a:["Community members directly supporting each other with resources and care, without hierarchy or charity dynamics","Government assistance programmes distributed through community organisations","Businesses offering discounts to local residents","International aid between countries with trade agreements"],c:0,
+   fb:"Mutual aid networks — where communities pool resources to meet each other's needs — have historically been strongest in marginalised communities that couldn't rely on state support.",
+   civic:"💡 Mutual aid differs from charity: it's reciprocal and assumes everyone has something to offer. It builds community capacity rather than dependency."},
+
+  {q:"Civic participation declines when people feel their actions don't matter. Psychologists call this low sense of personal political efficacy. How is it most effectively countered?",
+   flavor:"The feeling that nothing you do changes anything is both understandable and self-fulfilling.",
+   a:["Small, visible wins at the local level — where individual action most directly produces change — rebuild the sense that participation matters","Watching more political documentaries","Being told by teachers that voting is important","Reading about historical movements that succeeded"],c:0,
+   fb:"Research on civic efficacy consistently shows that concrete local wins — a pothole fixed, a park improved, a policy changed at school — are the most powerful antidotes to political disengagement.",
+   civic:"💡 Start local. The distance between your action and the outcome is shortest there. That proximity is motivating in a way that national politics rarely is."},
+
+  {q:"Community organizing differs from charity in that it primarily aims to…",
+   flavor:"One feeds people. The other asks why people are hungry and builds power to change it.",
+   a:["Build collective power among affected communities to address root causes of problems, not just symptoms","Raise money for immediate relief of community needs","Connect volunteers with existing non-profit organisations","Provide professional social services to vulnerable groups"],c:0,
+   fb:"Community organizing — associated with figures like Saul Alinsky and Fred Ross — focuses on building the power of marginalized groups to change the conditions that create the problems charity tries to address.",
+   civic:"💡 Charity is vertical (resources flowing down). Community organizing is horizontal (people building power together). Both have a place, but only one changes structures."},
+
+  {q:"The 'commons' in political philosophy refers to…",
+   flavor:"Shared resources that don't belong to anyone — and therefore, theoretically, belong to everyone.",
+   a:["Shared resources — air, water, public spaces, knowledge — that belong to everyone and must be collectively managed","The lower house of the British parliament","Common sense civic values shared across a society","Free public services like libraries and parks"],c:0,
+   fb:"The concept of 'the commons' is experiencing a revival in debates about data, digital infrastructure, and environmental resources.",
+   civic:"💡 When commons are privatized — water, public land, the internet — access becomes a product rather than a right. Who controls the commons shapes who has power."},
+
+  {q:"In sociology, a 'community of practice' is…",
+   flavor:"It sounds corporate. It's actually one of the most natural human learning structures.",
+   a:["A group of people who share a craft, profession, or interest and learn from each other through shared participation","A formal organization with paid membership","A government-certified training programme","A community that follows specific religious or civic practices"],c:0,
+   fb:"Communities of practice — described by Jean Lave and Etienne Wenger — are groups where learning happens naturally through doing together, not formal instruction.",
+   civic:"💡 Civic skills are largely learned through practice in communities — youth councils, school newspapers, local campaigns. Participation is the curriculum."},
+
+  {q:"According to Putnam's research on social capital, which country or region consistently scored highest on civic participation, trust, and community engagement?",
+   flavor:"His famous study compared regions of Italy and found dramatic differences that traced back centuries.",
+   a:["Northern Italy — regions with long histories of self-governance and civic association","The United States — due to its tradition of voluntary civic organisations","Scandinavia — due to strong welfare state institutions","Southern Italy — due to close-knit family networks"],c:0,
+   fb:"Putnam's 'Making Democracy Work' (1993) found northern Italian regions with medieval guild and civic association traditions had far stronger civic cultures — suggesting social capital accumulates and depletes over generations.",
+   civic:"💡 Social capital is slow to build and fast to erode. The civic habits a community practices today shape the community's resilience decades from now."},
+],
+
+digital:[
+  {q:"'Two-factor authentication' (2FA) adds security by requiring…",
+   flavor:"Something you know + something you have. Your password is only one of those.",
+   a:["A second verification step beyond a password — like a code sent to your phone — so stolen passwords alone aren't enough","Two different passwords for the same account","A second person to confirm your identity when logging in","Answering two security questions instead of one"],c:0,
+   fb:"2FA significantly reduces account compromise because attackers need both your password AND physical access to your second factor.",
+   civic:"💡 Enabling 2FA on your email, social media, and banking apps is one of the single highest-impact digital security actions you can take. It takes three minutes."},
+
+  {q:"The 'right to repair' movement argues that…",
+   flavor:"When you buy a product, do you fully own it? The answer has been getting increasingly murky.",
+   a:["Consumers should have the legal right to repair their own devices and appliances rather than being forced to use manufacturer services","The government should repair broken public infrastructure faster","Companies must repair products for free within a warranty period","Digital content should be repaired and updated indefinitely"],c:0,
+   fb:"Manufacturers have used software locks, proprietary parts, and legal threats to prevent independent repair — raising issues of ownership, waste, and corporate control.",
+   civic:"💡 The right to repair intersects with environmental sustainability (reducing e-waste), consumer rights, and digital ownership. It's an emerging policy battleground."},
+
+  {q:"'Doxxing' someone means…",
+   flavor:"A portmanteau of 'documents' and a word we won't repeat. It's used to silence and terrorise people online.",
+   a:["Publishing someone's private personal information online without consent, typically to enable harassment","Documenting online harassment for reporting purposes","Exposing a company's private data for public interest reasons","Creating fake documents to impersonate someone online"],c:0,
+   fb:"Doxxing is used as a tool of online harassment, disproportionately targeting journalists, activists, women, and marginalised people to intimidate them into silence.",
+   civic:"💡 Doxxing is a direct attack on freedom of expression — its goal is to make the cost of speaking publicly so high that people self-censor. It's online intimidation as a civic silencing tool."},
+
+  {q:"The 'dark pattern' in UX design is when…",
+   flavor:"The website really wants you to do one specific thing. It has designed every pixel toward that goal.",
+   a:["Interfaces are deliberately designed to trick users into actions they didn't intend — like subscribing, sharing data, or spending money","Websites use dark colour schemes to reduce eye strain","Users are shown content from the darker parts of the internet","Algorithms amplify negative content because it gets more engagement"],c:0,
+   fb:"Dark patterns — named by UX designer Harry Brignull — include pre-ticked consent boxes, hidden unsubscribe buttons, and confusing opt-out flows designed to harvest agreement.",
+   civic:"💡 Dark patterns are a form of digital manipulation. Recognizing them is part of digital literacy. Regulating them is an active policy area in the EU and beyond."},
+
+  {q:"Section 230 of the US Communications Decency Act is significant because it…",
+   flavor:"One sentence of US law has shaped the entire modern internet. That's not an exaggeration.",
+   a:["Protects online platforms from legal liability for content posted by users, allowing them to host content without being treated as publishers","Requires social media platforms to remove all illegal content within 24 hours","Gives the US government authority to shut down websites that spread misinformation","Bans online platforms from moderating political speech"],c:0,
+   fb:"Section 230's protection has been foundational to the growth of social media — but critics argue it allows platforms to profit from harmful content without accountability.",
+   civic:"💡 Whether platforms should have liability for the content they host is one of the defining digital policy debates globally. It shapes what speech is amplified, what is removed, and who decides."},
+
+  {q:"'End-to-end encryption' means that a message can only be read by…",
+   flavor:"WhatsApp uses it. So does Signal. Governments want backdoors into it. Here's why that matters.",
+   a:["The sender and the recipient — not the platform, not the government, not anyone in between","Anyone with a strong enough password","The platform provider, who must hand it over to governments on request","Users who have verified their identity with the platform"],c:0,
+   fb:"End-to-end encryption (E2EE) protects messages from interception. Governments in many countries have sought to require 'backdoors' — which security experts say would undermine the encryption entirely.",
+   civic:"💡 A backdoor for governments is a backdoor for hackers too. The technical reality means you can't have secure encryption and government access simultaneously. This is a genuine trade-off with no easy answer."},
+
+  {q:"AI-generated content is increasingly used to create fake scientific papers, reviews, and news. The most reliable signal that a source is credible is…",
+   flavor:"Spoiler: it's not the quality of the writing. AI writes very fluently.",
+   a:["Transparent methodology, peer review, institutional affiliation, and verifiable citations — not just polished language","High word count and confident tone","Being shared by verified accounts on social media","Having been published before 2020, when AI content was rare"],c:0,
+   fb:"AI can produce fluent, confident-sounding text on any topic. The markers of genuine credibility — transparent methods, verifiable sources, institutional accountability — are things AI content typically lacks.",
+   civic:"💡 The ability to assess credibility rather than just readability is now a critical civic skill. Fluency is easy. Verifiability is what matters."},
+
+  {q:"The 'right to disconnect' is an emerging labour and digital rights concept that means…",
+   flavor:"Some countries have already made it law. Your boss emailing you at 11pm is becoming a legal matter.",
+   a:["Workers have the right to switch off work communications outside contracted hours without penalty","Citizens can legally disconnect from the internet for privacy","Employees can refuse to use employer-provided digital tools","Companies must provide offline alternatives to digital services"],c:0,
+   fb:"France, Belgium, Ireland, and Portugal are among countries that have enacted right-to-disconnect legislation, recognising that 'always-on' culture harms mental health and work-life boundaries.",
+   civic:"💡 Digital tools have erased the boundaries between work and private life in ways labour law hasn't kept up with. The right to disconnect is catching up."},
+
+  {q:"A 'VPN' (Virtual Private Network) is primarily used to…",
+   flavor:"Beyond bypassing streaming geo-restrictions — there are genuinely important civic uses for this technology.",
+   a:["Encrypt your internet connection and mask your IP address, protecting your privacy from surveillance and censorship","Speed up your internet connection","Store your files securely in the cloud","Block advertisements on websites"],c:0,
+   fb:"VPNs are used by journalists, activists, and citizens in countries with internet censorship or surveillance to communicate securely.",
+   civic:"💡 In countries where the internet is censored, a VPN can be the difference between accessing information and being kept in the dark. Digital privacy tools are civil liberties tools."},
+
+  {q:"When a tech company's terms of service change, users who click 'agree' without reading are legally…",
+   flavor:"You've agreed to more things without reading than you'd probably be comfortable admitting.",
+   a:["Bound by the new terms in most jurisdictions, despite having not read them","Protected from changes they didn't explicitly approve","Entitled to a refund or account deletion at no cost","Able to use the old terms for a grace period"],c:0,
+   fb:"'Clickwrap' agreements — where clicking a button constitutes legal consent — are enforceable in most jurisdictions, even when terms are thousands of words long.",
+   civic:"💡 The gap between legal consent and meaningful informed consent in the digital world is enormous. Fixing this is one of the goals of consumer digital rights legislation like GDPR."},
+],
+
+environment:[
+  {q:"'Loss and damage' in climate negotiations refers to…",
+   flavor:"This became a major breakthrough at COP27 in 2022. It was 30 years in the making.",
+   a:["Compensation that wealthy, high-emitting countries owe to low-income countries already suffering unavoidable climate impacts","The economic cost of transitioning from fossil fuels to renewables","The loss of biodiversity caused by deforestation","Damage to property from natural disasters generally"],c:0,
+   fb:"Loss and damage funding was agreed at COP27 — acknowledging that poorer nations suffering the worst climate impacts they did least to cause deserve financial support from wealthier polluters.",
+   civic:"💡 Climate justice means the countries that polluted least are bearing the greatest costs. Loss and damage is the principle that says: that's not acceptable, and it has a price tag.",shock:true},
+
+  {q:"The 'precautionary principle' in environmental policy means…",
+   flavor:"Basically: if you're not sure it's safe, and the potential harm is serious, wait. Don't gamble with the planet.",
+   a:["When an action risks harm to people or environment, lack of full scientific certainty is not a reason to delay preventive measures","Scientists must be 100% certain before any environmental policy is enacted","Companies should trial new chemicals on a small scale before wider use","Governments should precautionarily ban all new industrial chemicals"],c:0,
+   fb:"The precautionary principle is embedded in EU environmental law and the Rio Declaration — it shifts the burden of proof to those proposing potentially harmful actions.",
+   civic:"💡 The precautionary principle stands in direct opposition to 'prove harm before we stop.' It protects against risks we don't fully understand yet, using future generations' interests as the measure."},
+
+  {q:"Biophilic design — increasingly used in schools, offices, and cities — incorporates…",
+   flavor:"It turns out humans really like being near plants and natural light. Architecture is catching up.",
+   a:["Natural elements like plants, light, water, and organic materials into built environments to support wellbeing and productivity","Buildings designed to minimise their ecological footprint","Urban farming integrated into building facades","Parks and green spaces surrounding but not inside buildings"],c:0,
+   fb:"Research shows biophilic design reduces stress, improves cognitive function, and increases wellbeing — with measurable effects on health outcomes in hospitals and productivity in offices.",
+   civic:"💡 The design of your school, hospital, or workplace affects how you feel and think. Advocating for green spaces and natural light is advocating for human wellbeing."},
+
+  {q:"Which sector is the single largest contributor to global greenhouse gas emissions?",
+   flavor:"It's not the one you're probably blaming in your head right now.",
+   a:["Energy production (electricity and heat generation) — approximately 34% of global emissions","Transportation — cars, planes, and ships","Agriculture and land use","Industrial manufacturing"],c:0,
+   fb:"Energy production (burning fossil fuels for electricity and heat) is the largest source of global emissions, followed by industry, agriculture, and transportation.",
+   civic:"💡 Individual choices about travel and diet matter — but the energy system is the biggest lever. Electricity grid decarbonisation has more impact than individual lifestyle changes alone."},
+
+  {q:"'Rewilding' as a conservation strategy means…",
+   flavor:"Nature, but on purpose. Letting ecosystems rebuild themselves with strategic interventions.",
+   a:["Allowing natural processes to restore ecosystems by reintroducing keystone species and reducing human management","Planting trees in urban areas to offset carbon","Banning all human activity in protected areas","Breeding endangered animals in captivity for release"],c:0,
+   fb:"Rewilding — exemplified by wolf reintroduction in Yellowstone and beaver reintroduction in UK rivers — has produced dramatic ecological cascades that restore habitats far beyond the intervention point.",
+   civic:"💡 Rewilding shows that nature, given the chance, can heal itself. The question is whether humans are willing to step back and let it — which is both a scientific and a political question."},
+
+  {q:"'Carbon offsetting' by companies — planting trees or funding renewable energy to compensate for emissions — has been criticized because…",
+   flavor:"The math on this one has been checked. The math does not always check out.",
+   a:["Many offsetting projects are poorly verified, temporary, or replace real emissions reductions with accounting tricks","Planting trees is always insufficient to address industrial-scale emissions","Offsetting is illegal under the Paris Agreement","Only governments, not companies, can participate in carbon markets"],c:0,
+   fb:"Studies have found that a large percentage of certified carbon offsets don't represent real, additional, or permanent carbon reductions — allowing companies to claim 'net zero' without meaningfully cutting emissions.",
+   civic:"💡 'Net zero by 2050' commitments built largely on offsets may be accounting fiction. Demanding transparency about what 'net zero' actually means is a civic act."},
+
+  {q:"'Food miles' refers to the distance food travels from production to consumer. However, research shows that for total emissions, a more important factor is…",
+   flavor:"Local food feels greener. The data tells a more complicated story.",
+   a:["What you eat (particularly beef and dairy have far higher emissions than most transported plant foods)","How the food is packaged","Whether the food is organic","The size of the farm it came from"],c:0,
+   fb:"Transport typically represents only 5-10% of a food's carbon footprint. The production method and food type — especially beef and dairy — far outweigh the distance it travelled.",
+   civic:"💡 'Buy local' is not wrong, but it's not the most impactful lever. Dietary choices — especially reducing beef consumption — have significantly greater climate impact than food miles."},
+
+  {q:"The concept of 'planetary boundaries' (developed by the Stockholm Resilience Centre) identifies…",
+   flavor:"There are nine. We've already crossed several. This is important.",
+   a:["Nine Earth system boundaries that, if crossed, risk destabilising the conditions that have allowed human civilisation to thrive","The maximum population the Earth can sustainably support","The legal limits on industrial pollution set by the UN","The boundaries of international environmental jurisdiction"],c:0,
+   fb:"As of 2024, scientists believe six of the nine planetary boundaries have been crossed — including climate change, biosphere integrity, and novel entities (chemicals and plastics).",
+   civic:"💡 The planetary boundaries framework reframes environmental protection not as a preference but as a precondition for human civilisation. This is not a metaphor."},
+
+  {q:"'Environmental education' in schools has been shown to produce what measurable outcome in students?",
+   flavor:"Spoiler: it's not guilt. Though that's an understandable guess.",
+   a:["Higher civic engagement, greater environmental knowledge, and stronger sense of personal agency regarding environmental action","Increased climate anxiety without corresponding action","Improved science grades but no change in civic behaviour","Reduced consumption, but primarily among already environmentally-minded families"],c:0,
+   fb:"Multiple studies show environmental education increases both knowledge and civic action — particularly when it involves active project work rather than just classroom instruction.",
+   civic:"💡 You are not just learning about the environment. Environmental education is civic education. The skills transfer directly: research, advocacy, community organising, systems thinking."},
+
+  {q:"Which country generates the highest proportion of its electricity from renewable sources (as of 2024)?",
+   flavor:"This one might change your assumptions about which regions are leading on energy transition.",
+   a:["Iceland — nearly 100% from geothermal and hydropower","Germany — due to its Energiewende policy","Denmark — due to offshore wind investment","Norway — due to hydropower"],c:0,
+   fb:"Iceland generates almost all of its electricity from renewables — primarily geothermal and hydro — thanks to its volcanic geology. Norway is also near 100% from hydropower.",
+   civic:"💡 Geography shapes possibility, but policy shapes choices. Countries with fewer natural advantages have still made remarkable renewable progress through political commitment."},
+],
+
+justice:[
+  {q:"In 2020, the World Health Organization declared racism a 'public health crisis.' The primary evidence for this includes…",
+   flavor:"This isn't just a moral argument. It's backed by decades of epidemiological data.",
+   a:["Documented racial disparities in health outcomes, life expectancy, maternal mortality, and access to care that trace to structural discrimination","Racial bias in individual doctors' bedside manner","Higher rates of stress-related illness in all minority groups globally","The disproportionate impact of COVID-19 on Black communities in the US"],c:0,
+   fb:"Black women in the US die in childbirth at 2-3x the rate of white women. Black men in the UK have significantly higher rates of mental health detention. These are systemic, not individual, failures.",
+   civic:"💡 When health disparities follow racial lines consistently across countries and healthcare systems, the cause isn't genetics. It's structural. That makes it a justice issue with a policy solution."},
+
+  {q:"The concept of 'procedural justice' — feeling that a process is fair — matters because research shows…",
+   flavor:"It turns out HOW a decision is made affects whether people accept it, even if the outcome goes against them.",
+   a:["People are more likely to comply with decisions and trust institutions when they feel the process was fair, regardless of outcome","People always prefer outcomes that favour them over fair processes","Only the final outcome matters for whether people consider a decision just","Procedural justice only matters in criminal trials, not everyday civic life"],c:0,
+   fb:"Studies on policing, courts, and workplaces consistently find that procedural fairness — being heard, treated with respect, given explanation — predicts compliance and institutional trust more than outcomes do.",
+   civic:"💡 This is why the process of democratic decision-making matters, not just results. People who lose fair processes usually accept results. People who lose rigged processes rarely do."},
+
+  {q:"'Mandatory minimum sentencing' laws require judges to impose fixed minimum jail terms for specific crimes. The evidence on their effectiveness shows…",
+   flavor:"Tough on crime sounds good. The data has opinions.",
+   a:["They have not reduced crime rates but have significantly increased prison populations and racial disparities in sentencing","They have dramatically reduced violent crime in every country that implemented them","Judges broadly support them as tools that produce consistent outcomes","They are required under international human rights law for serious offences"],c:0,
+   fb:"Research in the US and UK has found mandatory minimums have not deterred crime but have produced mass incarceration, disproportionately affecting minority communities, while removing judicial discretion in complex cases.",
+   civic:"💡 Being 'tough on crime' and being effective at reducing crime are not the same thing. Evidence-based justice policy requires looking at what actually works, not what feels satisfying."},
+
+  {q:"'Epistemic injustice' (a concept by philosopher Miranda Fricker) occurs when…",
+   flavor:"This one is subtle but important. It's about who gets believed.",
+   a:["Someone is wronged specifically in their capacity as a knower — e.g. their testimony is not believed because of their identity","False information is used in a court of law","Minorities are denied access to education","Witnesses are pressured to change their testimony"],c:0,
+   fb:"Fricker identifies two main forms: testimonial injustice (not being believed due to prejudice) and hermeneutical injustice (lacking the concepts to understand your own experience, like 'sexual harassment' before the term existed).",
+   civic:"💡 When certain people's accounts are systematically disbelieved — abuse survivors, Black crime victims, workers' compensation claimants — it's not just unfair. It's a form of structural injustice with measurable consequences."},
+
+  {q:"The global prison population has grown by over 24% since 2000. The country with the world's highest incarceration rate is…",
+   flavor:"The world locks up more people than at any time in recorded history. One country leads by a dramatic margin.",
+   a:["The United States — with over 2 million incarcerated, the highest rate per capita in the world","China — due to its large total population","Russia — due to the legacy of the Soviet gulag system","El Salvador — due to recent anti-gang crackdowns"],c:0,
+   fb:"The US incarcerates approximately 639 people per 100,000 — more than five times the rate of most Western European countries.",
+   civic:"💡 Mass incarceration is a policy choice, not an inevitability. Countries with similar crime rates but different justice policies imprison far fewer people. The comparison reveals the choice.",shock:true},
+
+  {q:"'Transitional justice' mechanisms (like Truth and Reconciliation Commissions) are used after…",
+   flavor:"How does a society move forward after atrocity? There's no clean answer — but some approaches work better than others.",
+   a:["Periods of mass violence, dictatorship, or systematic human rights abuses — to acknowledge truth, support victims, and establish accountability without purely punitive trials","A government changes power after a disputed election","Economic crises that result in widespread poverty and social unrest","Environmental disasters caused by corporate negligence"],c:0,
+   fb:"South Africa's Truth and Reconciliation Commission (post-apartheid), Rwanda's Gacaca courts, and Germany's de-Nazification process are examples of different transitional justice approaches.",
+   civic:"💡 Transitional justice asks: how much accountability is needed for healing vs. how much impunity is needed for peace? These are real, hard trade-offs that societies must navigate."},
+
+  {q:"The doctrine of 'universal jurisdiction' in international law means…",
+   flavor:"Some crimes are so severe that any country in the world can prosecute the perpetrators — regardless of where the crime happened.",
+   a:["Courts in any country can prosecute certain severe crimes (genocide, torture, war crimes) regardless of where they occurred or the nationality of perpetrators","All countries share jurisdiction equally over international disputes","The UN can prosecute any world leader without their country's consent","Human rights violations automatically trigger prosecution in the victim's home country"],c:0,
+   fb:"Universal jurisdiction has allowed Spanish courts to prosecute Chilean human rights abusers, Belgian courts to try Rwandan genocide perpetrators, and German courts to prosecute Syrian war criminals.",
+   civic:"💡 Universal jurisdiction is one of the few tools that reaches perpetrators who are protected by their own governments. It is used rarely — but when it works, it proves that impunity is not inevitable."},
+
+  {q:"The pay gap between CEOs and average workers has grown dramatically since the 1970s. In the US today, the ratio is approximately…",
+   flavor:"In 1965 it was roughly 20:1. It has changed somewhat since then.",
+   a:["Around 350:1 — the average S&P 500 CEO earns about 350 times what their median employee earns","Around 20:1 — roughly the same as in the 1960s","Around 50:1 — a significant but manageable gap","Around 100:1 — high but comparable to other wealthy countries"],c:0,
+   fb:"The CEO-to-worker pay ratio in major US companies has grown from roughly 20:1 in 1965 to approximately 350:1 today — a trend that correlates with declining union membership and deregulation.",
+   civic:"💡 This gap is not a law of nature. It's the result of specific policy choices about taxation, corporate governance, and labour rights. Different choices produce different outcomes — as Scandinavian countries demonstrate.",shock:true},
+
+  {q:"'Decarceration' as a justice policy approach means…",
+   flavor:"Rethinking who actually needs to be in prison — and finding that the answer is often 'fewer people than we currently put there.'",
+   a:["Reducing prison populations through alternatives like treatment programmes, restorative justice, and community supervision for non-violent offenders","Demolishing old prisons to replace them with newer facilities","Releasing all prisoners regardless of their offences","Replacing prisons with electronic tagging for all offenders"],c:0,
+   fb:"Countries like Norway and the Netherlands have dramatically reduced prison populations through decarceration policies, investing instead in rehabilitation — with lower reoffending rates than high-incarceration countries.",
+   civic:"💡 The evidence is consistent: rehabilitation-focused justice systems produce safer societies than punishment-focused ones. This is a policy choice, and voters shape it."},
+
+  {q:"Indigenous justice systems — like the Navajo Peacemaker Court or Māori restorative practices — differ from Western criminal justice primarily in that they…",
+   flavor:"These are not primitive alternatives. In many measurable outcomes, they outperform the systems that displaced them.",
+   a:["Focus on restoring harmony and relationships within the community rather than determining guilt and imposing punishment","Apply solely to minor disputes between tribal members","Have no enforcement mechanisms and are therefore ineffective","Are only used when Western courts are unavailable"],c:0,
+   fb:"Indigenous justice models, grounded in restorative and relational principles, have significantly lower reoffending rates than punitive systems and produce higher victim satisfaction in comparative studies.",
+   civic:"💡 Indigenous justice traditions were suppressed by colonial legal systems — not because they were inferior but because they represented a different conception of order. Their revival is both a rights issue and a policy opportunity."},
+],
+
+};
+
+// Merge extra questions into QB at startup
+Object.keys(QB_EXTRA).forEach(k=>{ if(QB[k]) QB[k]=QB[k].concat(QB_EXTRA[k]); });
+
+// ═══════════════════════════════════════════════════════
+//  SETUP STATE
+// ═══════════════════════════════════════════════════════
+let playerCount=2;
+let playerSetup=[
+  {name:'Player 1',color:'#ff4d6d',ci:0},
+  {name:'Player 2',color:'#4dc9ff',ci:1},
+  {name:'Player 3',color:'#a8ff3e',ci:2},
+  {name:'Player 4',color:'#ffb347',ci:3},
+];
+
+function setCount(n){
+  playerCount=n;
+  [2,3,4].forEach(i=>document.getElementById('cnt'+i).classList.toggle('active',i===n));
+  renderSetup();
+}
+
+function renderSetup(){
+  const g=document.getElementById('players-grid');
+  g.innerHTML='';
+  for(let i=0;i<4;i++){
+    const ps=playerSetup[i];
+    const card=document.createElement('div');
+    card.className='player-card'+(i>=playerCount?' inactive':'');
+    card.innerHTML=`
+      <div class="player-card-header">
+        <div class="color-swatch" id="sw${i}" style="background:${ps.color}"></div>
+        Player ${i+1}
+      </div>
+      <input class="name-input" id="ni${i}" value="${ps.name}" placeholder="Enter name…"
+        oninput="playerSetup[${i}].name=this.value">
+      <div class="color-picker-row" id="cp${i}"></div>`;
+    g.appendChild(card);
+    const row=card.querySelector('.color-picker-row');
+    PALETTE.forEach((p,ci)=>{
+      const d=document.createElement('div');
+      d.className='color-dot'+(ps.ci===ci?' selected':'');
+      d.style.background=p.hex; d.title=p.name;
+      d.onclick=()=>{
+        playerSetup[i].color=p.hex; playerSetup[i].ci=ci;
+        document.getElementById('sw'+i).style.background=p.hex;
+        document.getElementById('cp'+i).querySelectorAll('.color-dot')
+          .forEach((x,j)=>x.classList.toggle('selected',j===ci));
+      };
+      row.appendChild(d);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════
+let players=[];
+let activeIdx=0;
+let queues={};
+let currentQ=null;
+let currentCat=null;
+let finishers=[]; // Oyunu bitirenlerin sıralı listesi
+
+const CAT_KEYS=Object.keys(CATS);
+
+function startGame(){
+  players=[];
+  finishers=[]; // Her yeni oyunda sıfırlıyoruz
+  for(let i=0;i<playerCount;i++){
+    players.push({
+      name:playerSetup[i].name||`Player ${i+1}`,
+      color:playerSetup[i].color,
+      tokens:{democracy:false,rights:false,community:false,digital:false,environment:false,justice:false},
+      finished:false // Yeni özellik
+    });
+  }
+  queues={};
+  CAT_KEYS.forEach(k=>{queues[k]=shuffle([...QB[k]]);});
+  activeIdx=0;
+  showScreen('game');
+  renderStrip();
+  showBoard();
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PLAYER STRIP
+// ═══════════════════════════════════════════════════════
+function renderStrip(){
+  const s=document.getElementById('players-strip');
+  s.innerHTML='';
+  players.forEach((p,i)=>{
+    const card=document.createElement('div');
+    card.className='player-strip-card'+(i===activeIdx?' active-player':'');
+    card.style.setProperty('--pc',p.color);
+    const init=p.name.charAt(0).toUpperCase();
+    const earnedCount=Object.values(p.tokens).filter(Boolean).length;
+    const toks=CAT_KEYS.map(k=>{
+      const col=CATS[k].hex;
+      const earned=p.tokens[k];
+      return `<div class="tok${earned?' earned':''}" style="${earned?`--tc:${col}`:''}" title="${CATS[k].label}${earned?' ✓':''}"></div>`;
+    }).join('');
+    card.innerHTML=`
+      <div class="p-name-row">
+        <div class="p-avatar" style="background:${p.color}">${init}</div>
+        <div class="p-name">${p.name}</div>
+        ${p.finished ? '<span class="active-badge" style="background:var(--gold); color:#000;">DONE 🏆</span>' : (i===activeIdx?'<span class="active-badge">ACTIVE</span>':'')}
+      </div>
+      <div class="token-row">${toks}</div>
+      <div class="p-score-label">${earnedCount}/6 tokens</div>`;
+    s.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  CATEGORY BOARD
+// ═══════════════════════════════════════════════════════
+function showBoard(){
+  document.getElementById('cat-board').style.display='';
+  document.getElementById('q-panel').style.display='none';
+  document.getElementById('board-title').textContent=`${players[activeIdx].name} — pick a category!`;
+  document.getElementById('board-sub').textContent='Earn one token from every category to win. Already earned categories can still be played.';
+  setStatus(`It's <span>${players[activeIdx].name}</span>'s turn to pick a category.`);
+  buildTiles();
+}
+
+function buildTiles(){
+  const g=document.getElementById('cat-tiles');
+  g.innerHTML='';
+
+  // Merkez Çekirdek (Center Core) Verilerini Hazırlama
+  const p = players[activeIdx];
+  const earnedCount = Object.values(p.tokens).filter(Boolean).length;
+  const core = document.createElement('div');
+  core.className = 'cat-core';
+  core.innerHTML = `
+    <div class="core-avatar" style="background:${p.color}">${p.name.charAt(0).toUpperCase()}</div>
+    <div class="core-name" style="color:${p.color}">${p.name}</div>
+    <div class="core-score">${earnedCount} / 6 TOKENS</div>
+  `;
+  // DİKKAT: Çekirdeği buradan sildik, en sona ekleyeceğiz!
+
+  // Kategorilerin (Gezegenlerin) Yörüngeye Dizilmesi
+  CAT_KEYS.forEach(k=>{
+    const m=CATS[k];
+    const hasQ=queues[k]&&queues[k].length>0;
+    const done=players[activeIdx].tokens[k];
+    const btn=document.createElement('button');
+    btn.className='cat-tile'+(done?' done':'');
+    btn.style.background=m.color;
+    btn.disabled=!hasQ;
+    btn.innerHTML=done
+      ? `<span class="ct-icon">${m.icon}</span>${m.label}<span class="ct-check">✓ earned</span>`
+      : `<span class="ct-icon">${m.icon}</span>${m.label}`;
+    btn.title=hasQ ? m.label : 'No questions remaining in this category';
+    if(hasQ) btn.onclick=()=>pickCat(k);
+    g.appendChild(btn);
+  });
+
+  // ÇÖZÜM: Çekirdeği 6 gezegen dizildikten sonra en son ekliyoruz.
+  // Böylece sıralama kaymıyor ve 6. kategori (Justice) yörüngedeki yerini alıyor.
+  g.appendChild(core);
+}
+
+function pickCat(k){
+  currentCat=k;
+  currentQ=queues[k].pop();
+  renderQ();
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUESTION RENDERING
+// ═══════════════════════════════════════════════════════
+function renderQ(){
+  document.getElementById('cat-board').style.display='none';
+  const panel=document.getElementById('q-panel');
+  panel.style.display='';
+  panel.style.animation='none'; panel.offsetHeight;
+  panel.style.animation='slideUp .4s cubic-bezier(.34,1.56,.64,1)';
+
+  const m=CATS[currentCat];
+  const badge=document.getElementById('q-badge');
+  badge.textContent=m.icon+' '+m.label;
+  badge.style.background=m.color;
+
+  const modeBadge=document.getElementById('q-mode-badge');
+  if(currentQ.shock){
+    modeBadge.textContent='💥 SHOCK FACTOR';
+    modeBadge.className='q-mode-badge mode-shock';
+  } else {
+    modeBadge.textContent='';
+    modeBadge.className='q-mode-badge';
+  }
+
+  document.getElementById('q-who').textContent=players[activeIdx].name+' is answering';
+  document.getElementById('q-num').textContent=`${m.label} · ${queues[currentCat].length} questions remaining`;
+  document.getElementById('q-text').textContent=currentQ.q;
+  document.getElementById('q-flavor').textContent=currentQ.flavor;
+
+  const grid=document.getElementById('ans-grid');
+  grid.innerHTML='';
+  shuffle([0,1,2,3]).forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='ans-btn';
+    btn.textContent=currentQ.a[i];
+    btn.dataset.ai=i;
+    btn.onclick=()=>selectAns(i,btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className='feedback';
+  const nb=document.getElementById('btn-next');
+  nb.className='btn-next'; nb.textContent=''; nb.onclick=null;
+
+  setStatus(`<span>${players[activeIdx].name}</span> is answering a ${m.label} question.`);
+}
+
+// ═══════════════════════════════════════════════════════
+//  ANSWER SELECTION
+// ═══════════════════════════════════════════════════════
+function selectAns(idx, clickedBtn){
+  document.querySelectorAll('.ans-btn').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.ai)===currentQ.c) b.classList.add('reveal-correct');
+  });
+
+  const correct=idx===currentQ.c;
+  if(correct) clickedBtn.classList.add('correct');
+  else clickedBtn.classList.add('wrong');
+
+  const p=players[activeIdx];
+  const alreadyHasToken=p.tokens[currentCat];
+  let tokenGained=false;
+
+  if(correct && !alreadyHasToken){
+    p.tokens[currentCat]=true;
+    tokenGained=true;
+    renderStrip();
+    checkWin(activeIdx); // Return yapmıyoruz, aşağıda buton mantığını kuracağız
+  }
+
+  const fb=document.getElementById('feedback');
+  const nb=document.getElementById('btn-next');
+
+  if(correct){
+    fb.className='feedback correct show';
+    const tokenMsg=tokenGained
+      ? `<br><strong style="color:#a8ff3e">🏅 ${p.name} earned the ${CATS[currentCat].label} token!</strong>`
+      : `<br><em style="color:#f59e0b">ℹ️ Already earned — no new token.</em>`;
+    fb.innerHTML=`<strong>✅ Correct!</strong> ${currentQ.fb}
+      <div class="${currentQ.shock?'shock-note':'civic-note'}">${currentQ.civic}</div>
+      ${tokenMsg}`;
+    nb.className='btn-next show green';
+    
+    // Eğer bu doğru cevapla oyuncu oyunu bitirdiyse:
+    if(p.finished) {
+      if(finishers.length === players.length) {
+        nb.textContent = 'See Final Results 🏆';
+        nb.onclick = () => showWinner();
+        setStatus(`🎉 <span>${p.name}</span> finished! All players have completed the game!`);
+      } else {
+        nb.textContent = 'Next Player → (You finished!)';
+        nb.onclick = () => nextTurn();
+        setStatus(`🎉 <span>${p.name}</span> has collected all 6 tokens! Turn passes.`);
+      }
+    } else {
+      nb.textContent=tokenGained ? 'Pick again → (token earned!)' : 'Pick again →';
+      nb.onclick=()=>{ renderStrip(); showBoard(); };
+      setStatus(`✅ <span>${p.name}</span> answered correctly!${tokenGained?' Token earned!':''}`);
+    }
+  } else {
+    fb.className='feedback wrong show';
+    fb.innerHTML=`<strong>❌ Incorrect.</strong> ${currentQ.fb}
+      <div class="${currentQ.shock?'shock-note':'civic-note'}">${currentQ.civic}</div>`;
+    nb.className='btn-next show red';
+    nb.textContent='Next Player →';
+    nb.onclick=()=> nextTurn();
+    setStatus(`❌ Wrong answer. Turn passes.`);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  WIN CHECK
+// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+//  WIN CHECK & TURN LOGIC
+// ═══════════════════════════════════════════════════════
+function checkWin(idx){
+  const p = players[idx];
+  const won = Object.values(p.tokens).every(Boolean);
+  if(won && !p.finished){
+    p.finished = true;
+    finishers.push(p); // Bitirenler listesine ekle
+    return true;
+  }
+  return false;
+}
+
+// Sırayı bitirmiş oyuncuları atlayan fonksiyon
+function nextTurn() {
+  if (finishers.length === players.length) {
+    showWinner();
+    return;
+  }
+  // Bitirmemiş (finished:false) olan ilk oyuncuyu bulana kadar sırayı ilerlet
+  do {
+    activeIdx = (activeIdx + 1) % players.length;
+  } while (players[activeIdx].finished);
+  
+  renderStrip();
+  showBoard();
+}
+
+function showWinner(){
+  showScreen('winner');
+  const w = finishers[0]; // 1. Olan Oyuncu
+  document.getElementById('win-title').innerHTML=`<span style="color:${w.color}">${w.name}</span><br>won 1st Place!`;
+  document.getElementById('win-sub').textContent=`All players have completed their civic journey. 🏛️`;
+  const fs=document.getElementById('final-scores');
+  fs.innerHTML='';
+  
+  // Sıralamayı bitirme sırasına göre göster
+  finishers.forEach((p, index)=>{
+    const chip=document.createElement('div');
+    chip.className='fs-chip';
+    chip.innerHTML=`<div class="fs-dot" style="background:${p.color}"></div>${index + 1}. ${p.name}`;
+    fs.appendChild(chip);
+  });
+  launchConfetti(w.color);
+}
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function setStatus(html){ document.getElementById('status-bar').innerHTML=html; }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function restartSame(){ startGame(); }
+
+// ═══════════════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════════════
+function launchConfetti(col){
+  const c=document.getElementById('confetti-canvas'),ctx=c.getContext('2d');
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  const cols=[col,'#f5c842','#ffffff','#ff6b35','#a8ff3e','#4dc9ff'];
+  const pcs=Array.from({length:200},()=>({
+    x:Math.random()*c.width,y:-20,
+    w:Math.random()*10+4,h:Math.random()*5+2,
+    rot:Math.random()*360,rs:(Math.random()-.5)*9,
+    vx:(Math.random()-.5)*5,vy:Math.random()*4+2,
+    col:cols[Math.floor(Math.random()*cols.length)],op:1,
+  }));
+  let f=0;
+  (function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    pcs.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      ctx.globalAlpha=p.op;ctx.fillStyle=p.col;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rs;p.vy+=.06;
+      if(f>100) p.op-=.01;
+    });
+    f++;
+    if(pcs.some(p=>p.op>0)) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════════
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('sidebar-overlay');
+  const open=sb.classList.contains('open');
+  sb.classList.toggle('open',!open);
+  ov.classList.toggle('open',!open);
+}
+
+// Init
+setCount(2);
+</script>
+</body>
+</html>
